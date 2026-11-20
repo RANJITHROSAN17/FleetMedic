@@ -1,0 +1,51 @@
+flowchart TB
+  subgraph U["Judge / MSP operator"]
+    UI["Command Center UI<br/>Synthetic tenant selector"]
+  end
+  subgraph C["MSP control plane — public demo"]
+    API["Authenticated API / BFF<br/>Tenant membership + session binding"]
+    WF["Durable incident workflow<br/>Deterministic correlation + state"]
+    POL["Policy & approval service<br/>Fail closed; bind exact proposal"]
+    BROKER["Execution broker<br/>Recheck, idempotency, limits"]
+    SIM["Synthetic tenant simulator<br/>Upstream + downstream state"]
+    VERIFY["Independent health verifier"]
+    DB[("Tenant-partitioned incident,<br/>evidence and approval store")]
+    OBS["Audit + OTel traces / metrics<br/>CloudTrail for AWS API calls"]
+  end
+  subgraph A["Agent plane"]
+    RT["AgentCore Runtime<br/>Strands coordinator + specialists"]
+    FM["Amazon Bedrock model inference"]
+    MEM["AgentCore Memory<br/>Tenant-scoped context"]
+    IDENT["AgentCore Identity<br/>Supported agent auth flows"]
+    GW["AgentCore Gateway<br/>MCP tool access"]
+    TOOLS["Tool targets<br/>Independent authorization checks"]
+  end
+  DEV["AWS DevOps Agent<br/>Optional real integration; validate first"]
+  subgraph F["Future: authorized customer account — disabled in demo"]
+    READ["Customer read role<br/>STS AssumeRole"]
+    WRITE["Separate customer write role<br/>Dedicated execution broker only"]
+    AWS["Explicitly onboarded AWS resources"]
+  end
+  UI --> API --> WF
+  WF --> DB
+  WF --> RT
+  RT --> FM
+  RT --> MEM
+  RT --> GW
+  IDENT -. "supported credential flow" .-> RT
+  GW --> TOOLS
+  TOOLS --> DB
+  TOOLS --> POL
+  POL --> WF
+  WF --> BROKER --> SIM
+  BROKER --> VERIFY
+  VERIFY --> SIM
+  VERIFY --> WF
+  WF -. "authorized investigation adapter" .-> DEV
+  TOOLS -. "future read broker" .-> READ --> AWS
+  BROKER -. "future only; disabled" .-> WRITE --> AWS
+  API -.-> OBS
+  WF -.-> OBS
+  TOOLS -.-> OBS
+  BROKER -.-> OBS
+  VERIFY -.-> OBS
