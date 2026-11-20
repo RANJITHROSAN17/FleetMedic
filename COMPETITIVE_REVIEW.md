@@ -20,14 +20,14 @@
 4. **Agent depth with independent decisions.** Strands specialists and actual AgentCore primitives should add useful capabilities, while deterministic services retain authorization. DevOps Agent should be a real independently labeled finding source, not a renamed internal agent. None of these planned additions are represented as completed.
 5. **Reproducible business impact.** Benchmark actual wall-clock and active operator time on matched scenarios; show sample sizes, costs and simulation scope. Never show fabricated ROI or industry comparison as measured results.
 
-## Current state
+## Current state (updated after local integration test)
 
-Verified by user in Windows: local simulator approval and rollback, Bedrock/Strands diagnosis, and separate successful deployed Runtime smoke test. Current workspace has simulator, Strands/Bedrock code, Runtime entrypoint, lightweight CDK foundation and local receipt endpoint. User's Windows source and actual Runtime deployment contain later changes that are not automatically synchronized with this workspace. No genuine end-to-end integration has been verified; no live judge app, real tenant authentication, real AgentCore Memory/Gateway/Identity, DevOps Agent, full IaC, audited security or production readiness is established.
+The user demonstrated an end-to-end local console flow using their deployed AgentCore Runtime, Strands and Bedrock for advisory diagnosis; the simulator then executed an approval-controlled synthetic rollback, produced a receipt, and reported tenant B healthy. A repeatable in-memory safety lab has been added. These are development results, not proof of production identity or isolation. Runtime source copied from the user's Drive is a partial scaffold, and independent deployment is not yet reproducible from this repository. There is no secure hosted judge app, real tenant authentication, validated production impact, or demonstrated Memory/Gateway/Identity or DevOps Agent integration.
 
 ## Priorities to make the submission credible
 
-- **P0:** Import/reconcile actual Windows Runtime source and deployment config; no credentials, profiles, .env files or customer data. Confirm the user's code is authoritative before overwriting.
-- **P0:** Connect the simulator to the deployed Runtime; prove a real model call on a single incident and a separate postcondition verification. Fail closed and label service failures.
+- **P0:** Complete reconciliation of the partial copied Runtime source and provide a reproducible deployment scaffold without credentials, profiles, .env files or customer data. Preserve the user's working Windows project.
+- **P0:** Extend the demonstrated local simulator-to-Runtime flow into a secure hosted environment, validate failure paths, and label synthetic postcondition verification.
 - **P0:** Replace spoofable X-Demo-Actor headers with authenticated, isolated judge sessions; make the simulator-only execution boundary enforceable. No direct real AWS remediation.
 - **P0:** Publicly hosted app, CI, deployable IaC, deterministic reset and cost/rate limits; independently test isolation, replay, idempotency and prompt-injection handling.
 - **P1:** Build dashboard with incident timeline, evidence citations, approval bound to exact proposal, recovery state and receipt export. Ensure no hidden reasoning traces or secrets.
