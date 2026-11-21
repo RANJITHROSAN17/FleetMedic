@@ -22,15 +22,19 @@ class FakeStore:
  def delete(self,subject,version):
   if subject not in self.items or self.items[subject][1]!=version:raise Conflict()
   del self.items[subject]
+class FakeJobs:
+ def start(self,subject,incident):self.incident=incident['id'];return {'job_id':'fake','status':'PENDING','simulated':True}
+ def get(self,subject):return {'job_id':'fake','status':'COMPLETE','diagnosis':'deploy-1','incident_id':self.incident,'simulated':True}
 class Tests(unittest.TestCase):
- def setUp(self):self.e={'routeKey':'POST /incident','requestContext':{'authorizer':{'jwt':{'claims':{'sub':'judge'}}}}};self.client=Client();self.store=FakeStore()
- def call(self,route):self.e['routeKey']=route;return handle(self.e,self.client,self.store)
+ def setUp(self):self.e={'routeKey':'POST /incident','requestContext':{'authorizer':{'jwt':{'claims':{'sub':'judge'}}}}};self.client=Client();self.store=FakeStore();self.jobs=FakeJobs()
+ def call(self,route):self.e['routeKey']=route;return handle(self.e,self.client,self.store,self.jobs)
  def test_no_identity(self):self.assertEqual(handle({'routeKey':'POST /incident'},self.client,self.store)['statusCode'],401)
  def test_bad_body(self):self.e['body']='{"tenant":"other"}';self.assertEqual(self.call('POST /incident')['statusCode'],400)
  def test_workflow(self):
   self.assertEqual(self.call('POST /incident')['statusCode'],201)
   with patch.dict(os.environ,{'FLEETMEDIC_RUNTIME_ARN':'arn:aws:bedrock-agentcore:region:account:runtime/example'}):
-   self.assertEqual(self.call('POST /diagnosis')['statusCode'],200)
+   self.assertEqual(self.call('POST /diagnosis')['statusCode'],202)
+   self.assertEqual(self.call('GET /diagnosis')['statusCode'],200)
   for r in ('POST /proposal','POST /approve','POST /execute','GET /receipt'):self.assertEqual(self.call(r)['statusCode'],200)
   self.assertEqual(json.loads(self.call('GET /incident')['body'])['incident']['state'],'RESOLVED')
  def test_isolation(self):

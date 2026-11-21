@@ -24,7 +24,18 @@ async function callback(){
 }
 async function invoke(button){
  if(!token)return;if(button.dataset.path==='/reset'&&!confirm('Delete your current simulated incident and receipt?'))return;actions(false);output.textContent='Working…';
- try{const r=await fetch(config.apiBase+button.dataset.path,{method:button.dataset.method,headers:{Authorization:'Bearer '+token},cache:'no-store'});const data=await r.json();output.textContent=JSON.stringify(data,null,2);if(r.status===401){token=null;signedIn(false)}}catch(e){output.textContent='Request failed. The demo service may be unavailable.'}finally{actions(Boolean(token))}
+ try{const r=await fetch(config.apiBase+button.dataset.path,{method:button.dataset.method,headers:{Authorization:'Bearer '+token},cache:'no-store'});const data=await r.json();output.textContent=JSON.stringify(data,null,2);if(r.status===401){token=null;signedIn(false)}else if(r.ok&&button.dataset.path==='/diagnosis'&&button.dataset.method==='POST'){await pollDiagnosis()}}catch(e){output.textContent='Request failed. The demo service may be unavailable.'}finally{actions(Boolean(token))}
+}
+async function pollDiagnosis(){
+ for(let i=0;i<60;i++){
+  await new Promise(resolve=>setTimeout(resolve,3000));
+  const r=await fetch(config.apiBase+'/diagnosis',{headers:{Authorization:'Bearer '+token},cache:'no-store'});
+  if(r.status===401){token=null;signedIn(false);throw Error('Session expired')}
+  if(!r.ok)throw Error('Unable to check diagnosis status');
+  const data=await r.json();output.textContent=JSON.stringify(data,null,2);
+  if(data.status==='COMPLETE'||data.status==='FAILED')return;
+ }
+ output.textContent+='\nThe diagnosis is still pending; check again later.';
 }
 (async()=>{actions(false);try{
  const r=await fetch('./config.json',{cache:'no-store'});if(!r.ok)throw Error('Demo is not configured.');config=await r.json();

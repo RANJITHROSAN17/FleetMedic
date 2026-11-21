@@ -83,6 +83,74 @@ Resources:
         Enabled: true
       SSESpecification:
         SSEEnabled: true
+  DiagnosisJobs:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+      TimeToLiveSpecification:
+        AttributeName: expires
+        Enabled: true
+      SSESpecification:
+        SSEEnabled: true
+  DiagnosisDeadLetterQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      MessageRetentionPeriod: 86400
+      SqsManagedSseEnabled: true
+  DiagnosisQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      VisibilityTimeout: 900
+      MessageRetentionPeriod: 86400
+      SqsManagedSseEnabled: true
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt DiagnosisDeadLetterQueue.Arn
+        maxReceiveCount: 3
+  DiagnosisWorker:
+    Type: AWS::Serverless::Function
+    Properties:
+      Runtime: python3.12
+      Handler: worker.lambda_handler
+      CodeUri: .
+      Timeout: 120
+      MemorySize: 256
+      ReservedConcurrentExecutions: 1
+      Environment:
+        Variables:
+          FLEETMEDIC_RUNTIME_ARN: !Ref RuntimeArn
+          FLEETMEDIC_JOBS_TABLE: !Ref DiagnosisJobs
+      Policies:
+        - SQSPollerPolicy:
+            QueueName: !GetAtt DiagnosisQueue.QueueName
+        - Statement:
+            - Sid: WorkerUpdateJob
+              Effect: Allow
+              Action: [dynamodb:UpdateItem]
+              Resource: !GetAtt DiagnosisJobs.Arn
+            - Sid: InvokeOneRuntime
+              Effect: Allow
+              Action: bedrock-agentcore:InvokeAgentRuntime
+              Resource:
+                - !Ref RuntimeArn
+                - !Sub '${RuntimeArn}/runtime-endpoint/DEFAULT'
+      Events:
+        QueueEvent:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt DiagnosisQueue.Arn
+            BatchSize: 1
+            FunctionResponseTypes: [ReportBatchItemFailures]
+  WorkerLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${DiagnosisWorker}'
+      RetentionInDays: 7
   ApiFunction:
     Type: AWS::Serverless::Function
     Properties:
@@ -96,17 +164,23 @@ Resources:
         Variables:
           FLEETMEDIC_RUNTIME_ARN: !Ref RuntimeArn
           FLEETMEDIC_TABLE: !Ref DemoTable
+          FLEETMEDIC_JOBS_TABLE: !Ref DiagnosisJobs
+          FLEETMEDIC_QUEUE_URL: !Ref DiagnosisQueue
       Policies:
+        - Statement:
+            - Sid: QueueDiagnosis
+              Effect: Allow
+              Action: [sqs:SendMessage]
+              Resource: !GetAtt DiagnosisQueue.Arn
+            - Sid: ManageDiagnosisJobs
+              Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem]
+              Resource: !GetAtt DiagnosisJobs.Arn
         - Statement:
             - Sid: DemoStateReadWrite
               Effect: Allow
               Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:DeleteItem]
               Resource: !GetAtt DemoTable.Arn
-        - Statement:
-            - Sid: InvokeOneRuntime
-              Effect: Allow
-              Action: bedrock-agentcore:InvokeAgentRuntime
-              Resource: !Ref RuntimeArn
       Events:
         Health:
           Type: HttpApi
@@ -120,6 +194,12 @@ Resources:
             ApiId: !Ref Api
             Path: /diagnosis
             Method: POST
+        DiagnosisStatus:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /diagnosis
+            Method: GET
         IncidentCreate:
           Type: HttpApi
           Properties:

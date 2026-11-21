@@ -26,3 +26,6 @@ Run local unit tests from this directory: `python -m unittest discover -s tests 
 
 ## Reset prototype
 A per-subject, conditional simulated reset is now wired into the handler and browser. It deletes the current subject's simulated state and receipt, including expired records; tests use fake storage and forged test contexts. It has not been tested behind a real JWT authorizer or DynamoDB. Production isolation and safe operation are not established. Refer to HOSTING_PLAN.md for remaining release gates.
+
+## Asynchronous diagnosis draft
+The prototype now includes `jobs.py` and `worker.py`, an SQS/DynamoDB worker draft, browser polling, and a proposed worker definition in `template.yaml`. These changes have only been checked with local fake-client tests; the updated template has not been validated by SAM, and the queue, IAM, JWT, browser login, error recovery and actual Bedrock/AgentCore call have not been tested in AWS. Do not deploy yet. Async queues, worker concurrency, retries, dead-letter handling, timeout and spend protections need an independent security and operational review. No judge URL exists.
