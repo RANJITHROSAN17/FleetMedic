@@ -25,3 +25,6 @@ Estimate CloudFront requests/data, S3 storage/requests, API Gateway, Lambda invo
 
 ## Definition of done
 A judge receives a URL and secure login, opens the browser from an independent device, creates a synthetic incident, invokes real AgentCore diagnosis, reviews and acknowledges the simulated action, executes and verifies synthetic recovery, views a receipt, and repeats safely. Document limitations, test failures, and costs. The app stays available free to judges through Jan 22, 2027, 5 p.m. Pacific. Update architecture, HLD, repo README and video to match the demonstrated build.
+
+## Experimental website template added
+`website-draft.yaml` is an unvalidated, standalone CloudFormation draft for a private S3 origin, CloudFront origin access control and same-origin API route rewrite. It has not been deployed, and does not finish the system. Validate all CloudFront configuration, JWT header forwarding, origin Host behavior, the S3 bucket policy, asset/config upload and cost; test against real endpoints before use. Cognito callback requires the actual CloudFront URL, creating a bootstrapping dependency that needs a reviewed two-stage deployment. PriceClass_100 coverage/latency must be evaluated for Indian users. No CSP/security headers or operations lifecycle are configured. Do not deploy this draft or claim it is secure.
