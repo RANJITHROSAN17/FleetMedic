@@ -11,11 +11,11 @@ def key(subject):
 
 class Store:
  def __init__(self,client,table,ttl_seconds=86400): self.client=client;self.table=table;self.ttl_seconds=ttl_seconds
- def load(self,subject):
+ def load(self,subject,include_expired=False):
   r=self.client.get_item(TableName=self.table,Key={'pk':{'S':key(subject)}},ConsistentRead=True)
   if 'Item' not in r: raise Missing()
   item=r['Item']
-  if int(item['expires']['N']) <= int(time.time()): raise Missing()
+  if not include_expired and int(item['expires']['N']) <= int(time.time()): raise Missing()
   return json.loads(item['payload']['S']),int(item['version']['N'])
  def save(self,subject,state,expected_version=None):
   version=0 if expected_version is None else expected_version+1
@@ -31,3 +31,10 @@ class Store:
    if getattr(e,'response',{}).get('Error',{}).get('Code')=='ConditionalCheckFailedException': raise Conflict() from e
    raise
   return version
+
+ def delete(self,subject,expected_version):
+  try:
+   self.client.delete_item(TableName=self.table,Key={'pk':{'S':key(subject)}},ConditionExpression='#v = :v',ExpressionAttributeNames={'#v':'version'},ExpressionAttributeValues={':v':{'N':str(expected_version)}})
+  except Exception as e:
+   if getattr(e,'response',{}).get('Error',{}).get('Code')=='ConditionalCheckFailedException': raise Conflict() from e
+   raise

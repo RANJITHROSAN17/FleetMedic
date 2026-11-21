@@ -97,8 +97,11 @@ Resources:
           FLEETMEDIC_RUNTIME_ARN: !Ref RuntimeArn
           FLEETMEDIC_TABLE: !Ref DemoTable
       Policies:
-        - DynamoDBCrudPolicy:
-            TableName: !Ref DemoTable
+        - Statement:
+            - Sid: DemoStateReadWrite
+              Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:DeleteItem]
+              Resource: !GetAtt DemoTable.Arn
         - Statement:
             - Sid: InvokeOneRuntime
               Effect: Allow
@@ -153,6 +156,12 @@ Resources:
             ApiId: !Ref Api
             Path: /receipt
             Method: GET
+        Reset:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /reset
+            Method: POST
   ApiFunctionLogGroup:
     Type: AWS::Logs::LogGroup
     Properties:

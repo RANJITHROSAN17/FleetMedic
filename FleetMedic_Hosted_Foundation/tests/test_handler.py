@@ -8,7 +8,7 @@ class Client:
   self.calls.append(kw);return {'response':io.BytesIO(json.dumps({'diagnosis':'deploy-1','advisory_only':True}).encode())}
 class FakeStore:
  def __init__(self):self.items={}
- def load(self,subject):
+ def load(self,subject,include_expired=False):
   if subject not in self.items:raise Missing()
   state,v=self.items[subject];return copy.deepcopy(state),v
  def save(self,subject,state,expected_version=None):
@@ -19,6 +19,9 @@ class FakeStore:
    if subject not in self.items or self.items[subject][1]!=expected_version:raise Conflict()
    version=expected_version+1
   self.items[subject]=(copy.deepcopy(state),version)
+ def delete(self,subject,version):
+  if subject not in self.items or self.items[subject][1]!=version:raise Conflict()
+  del self.items[subject]
 class Tests(unittest.TestCase):
  def setUp(self):self.e={'routeKey':'POST /incident','requestContext':{'authorizer':{'jwt':{'claims':{'sub':'judge'}}}}};self.client=Client();self.store=FakeStore()
  def call(self,route):self.e['routeKey']=route;return handle(self.e,self.client,self.store)
@@ -35,5 +38,9 @@ class Tests(unittest.TestCase):
   self.assertEqual(self.call('GET /incident')['statusCode'],404)
  def test_execute_before_approval(self):self.call('POST /incident');self.assertEqual(self.call('POST /execute')['statusCode'],403)
  def test_duplicate_incident(self):self.call('POST /incident');self.assertEqual(self.call('POST /incident')['statusCode'],409)
+ def test_reset_is_per_user(self):
+  self.call('POST /incident');self.e['requestContext']['authorizer']['jwt']['claims']['sub']='another';self.call('POST /incident')
+  self.assertEqual(self.call('POST /reset')['statusCode'],200);self.assertEqual(self.call('GET /incident')['statusCode'],404)
+  self.e['requestContext']['authorizer']['jwt']['claims']['sub']='judge';self.assertEqual(self.call('GET /incident')['statusCode'],200)
  def test_unknown_route(self):self.assertEqual(self.call('GET /unknown')['statusCode'],404)
 if __name__=='__main__':unittest.main()

@@ -23,3 +23,6 @@ Run local unit tests from this directory: `python -m unittest discover -s tests 
 
 ## Browser prototype
 `web/` contains a static, untested PKCE-based UI prototype. It expects `config.json` and same-origin `/api` routing, neither of which is provisioned by the template. Cognito domain, OAuth code flow, scopes, callback/logout URLs, server proxy, secure hosting, CSP, correct JWT access-token audience behavior, token expiration/refresh and logout must all be designed and tested. Tokens live in memory only; the current sign-out does not terminate the provider session. The browser configuration must contain public client identifiers only, never credentials. This UI is not deployable and should not be published until security review is complete. There is no tenant B check or multi-judge reset workflow yet.
+
+## Reset prototype
+A per-subject, conditional simulated reset is now wired into the handler and browser. It deletes the current subject's simulated state and receipt, including expired records; tests use fake storage and forged test contexts. It has not been tested behind a real JWT authorizer or DynamoDB. Production isolation and safe operation are not established. Refer to HOSTING_PLAN.md for remaining release gates.

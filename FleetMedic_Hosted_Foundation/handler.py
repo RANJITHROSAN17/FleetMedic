@@ -27,7 +27,7 @@ def handle(event,client=None,store=None):
  if not isinstance(event,dict) or not subject(event): return response(401,{'error':'Authentication required'})
  actor=subject(event); route=event.get('routeKey','')
  if route=='GET /health': return response(200,{'status':'ok','mode':'synthetic','version':'prototype'})
- allowed={'POST /incident','GET /incident','POST /diagnosis','POST /proposal','POST /approve','POST /execute','GET /receipt'}
+ allowed={'POST /incident','GET /incident','POST /diagnosis','POST /proposal','POST /approve','POST /execute','GET /receipt','POST /reset'}
  if route not in allowed:return response(404,{'error':'Not found'})
  if event.get('body') not in (None,'','{}'):return response(400,{'error':'Request body must be empty'})
  try:
@@ -38,7 +38,10 @@ def handle(event,client=None,store=None):
    store=Store(boto3.client('dynamodb'),table)
   if route=='POST /incident':
    state=start();store.save(actor,state);return response(201,state)
-  state,version=store.load(actor)
+  state,version=store.load(actor,include_expired=(route=='POST /reset'))
+  if route=='POST /reset':
+   store.delete(actor,version)
+   return response(200,{'reset':True,'simulated':True})
   if route=='GET /incident':return response(200,state)
   if route=='GET /receipt':return response(200,receipt(state))
   if route=='POST /diagnosis':

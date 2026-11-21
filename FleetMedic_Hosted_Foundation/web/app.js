@@ -23,7 +23,7 @@ async function callback(){
  if(!r.ok)throw Error('Token exchange failed.');const data=await r.json();if(!data.access_token)throw Error('No access token returned.');token=data.access_token;
 }
 async function invoke(button){
- if(!token)return;actions(false);output.textContent='Working…';
+ if(!token)return;if(button.dataset.path==='/reset'&&!confirm('Delete your current simulated incident and receipt?'))return;actions(false);output.textContent='Working…';
  try{const r=await fetch(config.apiBase+button.dataset.path,{method:button.dataset.method,headers:{Authorization:'Bearer '+token},cache:'no-store'});const data=await r.json();output.textContent=JSON.stringify(data,null,2);if(r.status===401){token=null;signedIn(false)}}catch(e){output.textContent='Request failed. The demo service may be unavailable.'}finally{actions(Boolean(token))}
 }
 (async()=>{actions(false);try{
