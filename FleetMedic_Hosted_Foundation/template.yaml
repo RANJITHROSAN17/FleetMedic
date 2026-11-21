@@ -1,0 +1,163 @@
+# EXPERIMENTAL — NOT REVIEWED OR DEPLOYMENT READY. See README before use.
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: FleetMedic diagnosis-only hosted foundation (incomplete; no recovery workflow)
+Parameters:
+  RuntimeArn:
+    Type: String
+    Description: Existing AgentCore Runtime ARN in the deployment region
+  JudgeEmail:
+    Type: String
+    Description: Email used for the first manually created Cognito account
+Resources:
+  JudgePool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: FleetMedicJudgePreview
+      AdminCreateUserConfig:
+        AllowAdminCreateUserOnly: true
+      UsernameAttributes: [email]
+      AutoVerifiedAttributes: [email]
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 14
+          RequireLowercase: true
+          RequireUppercase: true
+          RequireNumbers: true
+          RequireSymbols: true
+          TemporaryPasswordValidityDays: 7
+  JudgeClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref JudgePool
+      GenerateSecret: false
+      PreventUserExistenceErrors: ENABLED
+      ExplicitAuthFlows: [ALLOW_USER_SRP_AUTH, ALLOW_REFRESH_TOKEN_AUTH]
+      AccessTokenValidity: 1
+      IdTokenValidity: 1
+      TokenValidityUnits:
+        AccessToken: hours
+        IdToken: hours
+  JudgeAccount:
+    Type: AWS::Cognito::UserPoolUser
+    Properties:
+      UserPoolId: !Ref JudgePool
+      Username: !Ref JudgeEmail
+      UserAttributes:
+        - Name: email
+          Value: !Ref JudgeEmail
+        - Name: email_verified
+          Value: 'true'
+      DesiredDeliveryMediums: [EMAIL]
+  Api:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      Auth:
+        DefaultAuthorizer: JudgeJwt
+        Authorizers:
+          JudgeJwt:
+            IdentitySource: $request.header.Authorization
+            JwtConfiguration:
+              issuer: !Sub 'https://cognito-idp.${AWS::Region}.${AWS::URLSuffix}/${JudgePool}'
+              audience: [!Ref JudgeClient]
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 2
+        ThrottlingRateLimit: 1
+  DemoTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+      TimeToLiveSpecification:
+        AttributeName: expires
+        Enabled: true
+      SSESpecification:
+        SSEEnabled: true
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Runtime: python3.12
+      Handler: handler.lambda_handler
+      CodeUri: .
+      Timeout: 120
+      MemorySize: 256
+      ReservedConcurrentExecutions: 1
+      Environment:
+        Variables:
+          FLEETMEDIC_RUNTIME_ARN: !Ref RuntimeArn
+          FLEETMEDIC_TABLE: !Ref DemoTable
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref DemoTable
+        - Statement:
+            - Sid: InvokeOneRuntime
+              Effect: Allow
+              Action: bedrock-agentcore:InvokeAgentRuntime
+              Resource: !Ref RuntimeArn
+      Events:
+        Health:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /health
+            Method: GET
+        Diagnosis:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /diagnosis
+            Method: POST
+        IncidentCreate:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /incident
+            Method: POST
+        IncidentGet:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /incident
+            Method: GET
+        Proposal:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /proposal
+            Method: POST
+        Approve:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /approve
+            Method: POST
+        Execute:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /execute
+            Method: POST
+        Receipt:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /receipt
+            Method: GET
+  ApiFunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${ApiFunction}'
+      RetentionInDays: 7
+Outputs:
+  ApiUrl:
+    Description: Restricted by JWT authorization; application is incomplete
+    Value: !Sub 'https://${Api}.execute-api.${AWS::Region}.${AWS::URLSuffix}'
+  UserPoolId:
+    Value: !Ref JudgePool
+  UserPoolClientId:
+    Value: !Ref JudgeClient
