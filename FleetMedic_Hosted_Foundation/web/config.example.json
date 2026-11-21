@@ -1,0 +1,6 @@
+{
+  "cognitoDomain": "https://REPLACE_WITH_COGNITO_DOMAIN",
+  "clientId": "REPLACE_WITH_PUBLIC_CLIENT_ID",
+  "redirectUri": "https://REPLACE_WITH_SAME_ORIGIN/",
+  "apiBase": "/api"
+}
