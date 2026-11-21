@@ -1,14 +1,17 @@
 # EXPERIMENTAL — NOT REVIEWED OR DEPLOYMENT READY. See README before use.
 AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
-Description: FleetMedic diagnosis-only hosted foundation (incomplete; no recovery workflow)
+Description: FleetMedic experimental simulated workflow foundation (NOT DEPLOYMENT READY)
 Parameters:
   RuntimeArn:
     Type: String
     Description: Existing AgentCore Runtime ARN in the deployment region
-  JudgeEmail:
+  CognitoDomainPrefix:
     Type: String
-    Description: Email used for the first manually created Cognito account
+    Description: Globally unique Cognito hosted login domain prefix
+  PublicOrigin:
+    Type: String
+    Description: HTTPS origin of the eventually hosted browser application
 Resources:
   JudgePool:
     Type: AWS::Cognito::UserPool
@@ -32,23 +35,25 @@ Resources:
       UserPoolId: !Ref JudgePool
       GenerateSecret: false
       PreventUserExistenceErrors: ENABLED
+      AllowedOAuthFlowsUserPoolClient: true
+      AllowedOAuthFlows: [code]
+      AllowedOAuthScopes: [openid]
+      SupportedIdentityProviders: [COGNITO]
+      CallbackURLs:
+        - !Sub "${PublicOrigin}/"
+      LogoutURLs:
+        - !Sub "${PublicOrigin}/"
       ExplicitAuthFlows: [ALLOW_USER_SRP_AUTH, ALLOW_REFRESH_TOKEN_AUTH]
       AccessTokenValidity: 1
       IdTokenValidity: 1
       TokenValidityUnits:
         AccessToken: hours
         IdToken: hours
-  JudgeAccount:
-    Type: AWS::Cognito::UserPoolUser
+  JudgeDomain:
+    Type: AWS::Cognito::UserPoolDomain
     Properties:
+      Domain: !Ref CognitoDomainPrefix
       UserPoolId: !Ref JudgePool
-      Username: !Ref JudgeEmail
-      UserAttributes:
-        - Name: email
-          Value: !Ref JudgeEmail
-        - Name: email_verified
-          Value: 'true'
-      DesiredDeliveryMediums: [EMAIL]
   Api:
     Type: AWS::Serverless::HttpApi
     Properties:
