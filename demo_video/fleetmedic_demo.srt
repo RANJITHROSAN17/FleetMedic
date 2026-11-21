@@ -1,0 +1,116 @@
+1
+00:00:00,000 --> 00:00:04,600
+FleetMedic — evidence-backed incident response for managed service providers
+
+2
+00:00:04,800 --> 00:00:07,400
+An MSP runs dozens of customer environments.
+
+3
+00:00:07,400 --> 00:00:09,400
+When something breaks, evidence is scattered...
+
+4
+00:00:09,400 --> 00:00:12,600
+...approvals happen in chat...
+
+5
+00:00:12,600 --> 00:00:15,200
+...and once the incident closes,
+
+6
+00:00:15,200 --> 00:00:18,600
+the reasoning behind the recovery action disappears.
+
+7
+00:00:18,600 --> 00:00:23,200
+FleetMedic is an experiment in keeping that chain visible:
+evidence → reviewed action → verified outcome.
+
+8
+00:00:23,400 --> 00:00:26,400
+AWS MSP AI Hackathon — Track 1: Run Your MSP Better
+
+9
+00:00:26,600 --> 00:00:34,800
+A synthetic checkout incident brings in a faulty deployment,
+a health signal, and 20 alerts.
+
+10
+00:00:34,800 --> 00:00:42,800
+A deployed Amazon Bedrock AgentCore agent — Strands Agents on Bedrock —
+returns an advisory diagnosis that cites evidence and states its uncertainty.
+
+11
+00:00:42,800 --> 00:00:49,800
+It cannot approve or execute anything.
+
+12
+00:00:49,800 --> 00:00:56,200
+From there, the workflow is deterministic:
+a fixed rollback proposal is hashed...
+
+13
+00:00:56,200 --> 00:01:01,400
+...a different demo persona approves that exact hash.
+
+14
+00:01:01,400 --> 00:01:05,500
+Execution re-checks integrity, expiry and service preconditions
+before a simulated rollback runs.
+
+15
+00:01:08,200 --> 00:01:13,600
+Every step is exported in an incident receipt:
+evidence, proposal, approval, events...
+
+16
+00:01:13,600 --> 00:01:17,800
+...and a SHA-256 checksum that detects an unaccompanied change.
+
+17
+00:01:17,800 --> 00:01:22,800
+It is not a signature, and the receipt says so.
+
+18
+00:01:23,000 --> 00:01:27,500
+The safety lab runs eight adversarial scenarios...
+
+19
+00:01:27,500 --> 00:01:41,300
+missing approval, same-actor approval, cross-tenant access, expired approval,
+modified proposals, changed preconditions, and replay.
+
+20
+00:01:41,300 --> 00:01:46,500
+Ten repetitions, 80 of 80 passed — no AWS account required.
+
+21
+00:01:46,500 --> 00:01:52,000
+Only the diagnosis crosses into AWS.
+
+22
+00:01:52,000 --> 00:01:58,900
+Proposal, approval and rollback are simulator code.
+No customer infrastructure is touched.
+
+23
+00:01:58,900 --> 00:02:03,500
+This is a development preview:
+
+24
+00:02:03,500 --> 00:02:09,500
+demo personas are not authentication, telemetry is synthetic,
+and no production MTTR is claimed.
+
+25
+00:02:09,500 --> 00:02:13,500
+Next: a hosted judge experience with verified identity...
+
+26
+00:02:13,500 --> 00:02:18,700
+...and real telemetry connectors.
+
+27
+00:02:18,700 --> 00:02:22,100
+FleetMedic — from signal to safe recovery, with the evidence to prove it.
