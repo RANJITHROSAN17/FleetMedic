@@ -4,3 +4,7 @@ __pycache__/
 *.db
 cdk.out/
 .env
+
+# Hackathon demo video media (large binaries): keep out of the repo.
+# The upload kit, captions and thumbnail are committed; the MP4 lives in Google Drive.
+demo_video/*.mp4
