@@ -4,7 +4,7 @@ Not safe to deploy before all gates in SECURITY_REVIEW.md are met.
 import json,os,uuid
 from workflow import start,propose,approve,execute,receipt,Denied
 from store import Store,Missing,Conflict
-from jobs import Jobs, Busy, JobMissing
+from jobs import Jobs, Busy, JobMissing, QuotaExceeded
 MAX_RESPONSE=262144
 
 def response(code,body):
@@ -60,6 +60,7 @@ def handle(event,client=None,store=None,jobs=None):
   elif route=='POST /execute':execute(state)
   store.save(actor,state,version)
   return response(200,state)
+ except QuotaExceeded:return response(429,{'error':'Demo diagnosis limit reached'})
  except Busy:return response(409,{'error':'Diagnosis already in progress'})
  except JobMissing:return response(404,{'error':'No diagnosis found'})
  except Missing:return response(404,{'error':'No active demo incident'})

@@ -3,6 +3,9 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Description: Experimental FleetMedic static frontend and API proxy - NOT DEPLOYMENT READY
 Parameters:
+  CognitoDomain:
+    Type: String
+    Description: Cognito managed-login domain name without scheme or path
   ApiOriginDomain:
     Type: String
     Description: Regional API Gateway domain name only, without scheme or path
@@ -73,6 +76,27 @@ Resources:
             HeaderBehavior: whitelist
             Headers: [Authorization]
           QueryStringsConfig: {QueryStringBehavior: none}
+  SecurityHeaders:
+    Type: AWS::CloudFront::ResponseHeadersPolicy
+    Properties:
+      ResponseHeadersPolicyConfig:
+        Name: !Sub '${AWS::StackName}-security-headers'
+        SecurityHeadersConfig:
+          ContentSecurityPolicy:
+            ContentSecurityPolicy: !Sub "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://${CognitoDomain}; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; object-src 'none'"
+            Override: true
+          ContentTypeOptions:
+            Override: true
+          FrameOptions:
+            FrameOption: DENY
+            Override: true
+          ReferrerPolicy:
+            ReferrerPolicy: no-referrer
+            Override: true
+          StrictTransportSecurity:
+            AccessControlMaxAgeSec: 31536000
+            IncludeSubdomains: false
+            Override: true
   Distribution:
     Type: AWS::CloudFront::Distribution
     Properties:
@@ -98,6 +122,7 @@ Resources:
           AllowedMethods: [GET, HEAD]
           CachedMethods: [GET, HEAD]
           CachePolicyId: !Ref StaticCachePolicy
+          ResponseHeadersPolicyId: !Ref SecurityHeaders
           Compress: true
         CacheBehaviors:
           - PathPattern: '/api/*'
@@ -106,6 +131,7 @@ Resources:
             AllowedMethods: [GET, HEAD, OPTIONS, PUT, POST, PATCH, DELETE]
             CachedMethods: [GET, HEAD]
             CachePolicyId: !Ref ApiCachePolicy
+            ResponseHeadersPolicyId: !Ref SecurityHeaders
             FunctionAssociations:
               - EventType: viewer-request
                 FunctionARN: !GetAtt StripApiPrefix.FunctionARN

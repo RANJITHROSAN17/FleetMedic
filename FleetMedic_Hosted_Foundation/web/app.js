@@ -42,5 +42,5 @@ async function pollDiagnosis(){
  const domain=new URL(config.cognitoDomain);const redirect=new URL(config.redirectUri,location.href);const api=new URL(config.apiBase,location.href);
  if(domain.protocol!=='https:'||redirect.origin!==location.origin||api.origin!==location.origin||!config.clientId)throw Error('Invalid demo configuration.');
  config.apiBase=api.pathname.replace(/\/$/,'');await callback();signedIn(Boolean(token));
- $('login').onclick=()=>beginLogin().catch(()=>{output.textContent='Unable to start sign-in.'});$('logout').onclick=()=>{token=null;signedIn(false);output.textContent='Signed out of this page. To end your identity-provider session, close your browser or use the configured identity-provider logout.'};document.querySelectorAll('.action').forEach(b=>b.onclick=()=>invoke(b));
+ $('login').onclick=()=>beginLogin().catch(()=>{output.textContent='Unable to start sign-in.'});$('logout').onclick=()=>{token=null;signedIn(false);const p=new URLSearchParams({client_id:config.clientId,logout_uri:config.redirectUri});location.assign(config.cognitoDomain+'/logout?'+p.toString())};document.querySelectorAll('.action').forEach(b=>b.onclick=()=>invoke(b));
  }catch(e){$('session').textContent='Demo not configured.';output.textContent='The hosted demo is not ready. '+e.message;$('login').disabled=true}})();
