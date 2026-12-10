@@ -20,6 +20,8 @@ FleetMedic explores how an MSP operator can move from a noisy incident to a revi
 > - **Original safety lab (no AWS):** `python -m unittest discover -s tests -v`
 >
 > In demo mode, diagnosis step 2 returns a **deterministic rule-based advisory that is labelled as simulated** — it is not a model call. The real AgentCore + Strands + Amazon Bedrock path is used automatically whenever `FLEETMEDIC_RUNTIME_ARN` is configured. The UI badge always tells you which path produced the answer. Full guide: [DEPLOY.md](DEPLOY.md).
+>
+> **What is real vs. simulated:** the Bedrock AgentCore diagnosis is a real model call; evidence, remediation and verification are simulated. To reproduce and capture the real-AWS path, run `python scripts/verify_aws.py` — see [AWS_VERIFICATION.md](AWS_VERIFICATION.md).
 
 ## The MSP problem
 
@@ -153,6 +155,8 @@ persona headers are not authentication.
 | `serve.py`, `Dockerfile`, `render.yaml` | AWS-free judge demo entrypoint and hosting config |
 | `engine/demo_diagnosis.py` | Labelled deterministic demo diagnosis (not a model) |
 | `DEPLOY.md` | How to host and how judges run the demo |
+| `AWS_VERIFICATION.md` | Real-vs-simulated boundary, and how to prove the AWS path |
+| `scripts/verify_aws.py` | Calls the real Runtime and writes capturable evidence |
 | `LICENSE` | MIT |
 | `SUBMISSION_READINESS.md` | Submission gaps and required delivery gates |
 
