@@ -131,6 +131,27 @@ jobs:
           node tests/web/harness.js '{"diagnosis_mode":"agentcore"}'
           node tests/web/harness.js '{"diagnosis_mode":"unconfigured"}'
 
+      # simulation.html teaches the workflow; its SHA-256 and denials must match
+      # the server or the explainer would mislead. Parity is covered by
+      # tests/test_simulation_parity.py; this runs the state machine itself.
+      - name: Browser simulation matches server behaviour
+        run: |
+          python - <<'PY'
+          import re, pathlib
+          s = pathlib.Path("simulation.html").read_text()
+          m = re.search(r"<script>(.*?)</script>", s, re.S)
+          assert m, "no inline script in simulation.html"
+          pathlib.Path("/tmp/sim.js").write_text(m.group(1))
+          PY
+          node --check /tmp/sim.js
+          node tests/web/simulation-flow.mjs
+
+      - name: Simulation must not call the network
+        run: |
+          if grep -q "fetch(" simulation.html; then
+            echo "simulation.html must be self-contained (no fetch)"; exit 1
+          fi
+
   docker:
     name: Docker image builds
     runs-on: ubuntu-latest

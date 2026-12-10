@@ -79,9 +79,36 @@
   <div class="btns">
     <a class="btn" href="https://codeload.github.com/RANJITHROSAN17/FleetMedic/zip/refs/heads/main">
       ⬇ Download source (ZIP, ~770 KB)</a>
+    <a class="btn ghost" href="./simulation.html">▶ See the workflow simulation (no install)</a>
     <a class="btn ghost" href="https://github.com/RANJITHROSAN17/FleetMedic">View repository</a>
   </div>
   <p class="sub">Not a git user? The ZIP is everything — no build step, no accounts.</p>
+
+  <h2 id="simulation">See what happens at each step — in the browser</h2>
+  <p class="sub">No install, no AWS: a step-by-step walkthrough of the incident
+    workflow that shows <b>why each action is allowed or refused</b>.</p>
+
+  <div class="card">
+    <span class="pill a">BROWSER SIMULATION · NO INSTALL</span>
+    <p style="margin:0;color:var(--dim)">
+      <a href="./simulation.html" style="color:var(--mint);font-weight:650">Open the workflow simulation →</a>
+    </p>
+    <ul>
+      <li>Walk all seven stages: seed → incident → diagnosis → proposal → approval →
+          execution → verification and receipt.</li>
+      <li><b>Try to break it</b> with one click: self-approve, execute too early,
+          tamper with the proposal, cross-tenant access, replay, expire the approval.</li>
+      <li>The SHA-256 digests are computed in your browser and <b>match the Python
+          server exactly</b> — the same canonical JSON, the same hex.</li>
+      <li>Watch the digest mismatch appear live when you tamper with an approved
+          proposal, and see why execution is then refused.</li>
+    </ul>
+    <p class="note" style="margin-top:12px">
+      <b>It is an explainer, not the app.</b> It runs no server and makes no model
+      call — the diagnosis text it shows is the same labelled rule output the server
+      produces in demo mode. To make a real Amazon Bedrock call, use Scenario B below.
+    </p>
+  </div>
 
   <div class="note">
     <b>Before you start:</b> these are two <em>separate</em> ways to run the same app.

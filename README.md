@@ -14,6 +14,7 @@ account, and (B) a real Amazon Bedrock model you run against your own AWS.**
 Jump to [Test it two ways](#test-it-two-ways--both-supported-both-verified).
 >
 > - **Download & run hub:** <https://ranjithrosan17.github.io/FleetMedic/> — both scenarios, copy-paste commands, one-click ZIP download.
+> - **No-install workflow simulation:** <https://ranjithrosan17.github.io/FleetMedic/simulation.html> — watch every stage, including the denial paths (self-approval, replay, tampering, cross-tenant, expiry). Its SHA-256 digests match the server exactly; it is an explainer and makes no model call.
 > - **One command per scenario:** `./run-demo.sh` (or `run-demo.ps1` on Windows) for the AWS-free demo;
 >   `./run-real.sh` for a real Amazon Bedrock model. Both are in the repo root.
 > - **Hosted demo:** see the submission form for the URL. The hosted instance can call **real Amazon Bedrock** on the server's IAM role, so judges get real model output without an AWS account; a rate-limited cost guard caps spend. Setup: [DEPLOY.md](DEPLOY.md) Option D. Deploy your own in ~5 minutes with `render.yaml` / `Dockerfile` / `apprunner.yaml`.
@@ -255,6 +256,7 @@ implemented and are not claimed as working.
 | `run-demo.sh` / `run-demo.ps1` | One-command Scenario A bootstrap (no AWS) |
 | `run-real.sh` | One-command Scenario B bootstrap, with AWS preflight checks |
 | `scripts/verify_aws.py` | Real call + writes `REAL_AWS_EVIDENCE.md` |
+| `simulation.html` | Browser explainer of the workflow; digests parity-tested against Python |
 | `FleetMedicRuntime/` | Selected Runtime source and configuration; **partial scaffold** |
 | `scripts/safety_lab.py` | Repeatable in-memory safety scenarios; no AWS calls |
 | `tests/` | Simulator, receipt, adapter and safety-lab unit tests |

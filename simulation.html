@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FleetMedic — workflow simulation (browser explainer)</title>
+<style>
+  :root{color-scheme:dark;--bg:#0b1018;--panel:#121a25;--line:#263547;--text:#ecf3fa;
+        --dim:#90a2b5;--mint:#7be1b9;--amber:#f2b36a;--red:#ff9b9b;--blue:#87b7ff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 system-ui,sans-serif}
+  .shell{max-width:1180px;margin:0 auto;padding:26px 22px 60px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:14px;
+         padding-bottom:16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:9px;font-size:19px;font-weight:800;letter-spacing:-.03em}
+  .logo{display:grid;place-items:center;width:30px;height:30px;background:var(--mint);
+        color:#071915;border-radius:8px}
+  .tag{border:1px solid #385b52;border-radius:999px;color:var(--mint);font-size:11px;
+       font-weight:700;letter-spacing:.06em;padding:5px 10px}
+  .warn{border:1px solid #665335;background:#2a2117;color:#f6d5a1;border-radius:10px;
+        padding:12px 16px;font-size:13.5px;margin:18px 0}
+  .warn b{color:#ffd9a6}
+  h1{font-size:24px;letter-spacing:-.03em;margin:22px 0 6px}
+  .lede{color:var(--dim);margin:0 0 18px;max-width:80ch}
+  .layout{display:grid;grid-template-columns:1fr 360px;gap:16px;align-items:start}
+  @media(max-width:960px){.layout{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin:0 0 12px}
+  .pipe{display:flex;flex-direction:column;gap:7px}
+  .stage{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;
+         border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:#0e1621}
+  .stage .n{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;
+            border:1px solid #40556c;font-size:11px;color:#b8cbe0}
+  .stage .t{font-weight:650;font-size:13px}
+  .stage .d{color:var(--dim);font-size:12px}
+  .stage.done{border-color:#2f6b57;background:#0f1c19}
+  .stage.done .n{background:var(--mint);color:#071915;border-color:var(--mint);font-weight:800}
+  .stage.active{border-color:var(--mint);box-shadow:0 0 0 1px #2f6b57 inset}
+  .stage.blocked{border-color:#6b3a3a;background:#1c1113}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  button{border:1px solid #42556a;background:#1b2939;color:var(--text);padding:9px 12px;
+         border-radius:8px;cursor:pointer;font-weight:650;font-size:13px}
+  button:hover:not(:disabled){border-color:var(--mint)}
+  button.primary{background:var(--mint);border-color:var(--mint);color:#092318}
+  button.danger{border-color:#6b3a3a;color:#ffc9c9}
+  button:disabled{opacity:.38;cursor:not-allowed}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+  code,.mono{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all}
+  .hex{color:var(--blue)}
+  .ok{color:var(--mint);font-weight:700}
+  .no{color:var(--red);font-weight:700}
+  .log{max-height:270px;overflow:auto;margin:0}
+  .log li{border-bottom:1px solid var(--line);padding:6px 0;font-size:12px;display:block}
+  .log .t{color:var(--dim);font-family:ui-monospace,monospace;font-size:11px}
+  .log .e{font-weight:650}
+  .log .deny .e{color:var(--red)} .log .pass .e{color:var(--mint)}
+  #advisory{white-space:pre-wrap;font-size:12.5px;color:#c8d8e6;margin:0}
+  .foot{margin-top:26px;color:var(--dim);font-size:12.5px;border-top:1px solid var(--line);padding-top:16px}
+  .foot a{color:var(--mint)}
+</style>
+</head>
+<body>
+<main class="shell">
+
+  <header>
+    <div class="brand"><span class="logo">✳</span>FleetMedic</div>
+    <span class="tag">BROWSER SIMULATION · EXPLAINER ONLY</span>
+  </header>
+
+  <h1>What happens at each step</h1>
+  <p class="lede">
+    This page shows the incident workflow stage by stage, including <b>why each
+    action is allowed or refused</b>. The state machine, the denial rules and the
+    SHA-256 digests are reproduced in your browser and match the Python server.
+  </p>
+
+  <p class="warn">
+    <b>This is a simulation, not the live application.</b> No server, no AWS, no model
+    call happens here — the diagnosis text below is the same labelled rule output the
+    server produces in demo mode. To run the real thing (and to make a real Amazon
+    Bedrock call) download the code from the
+    <a href="./">run hub</a> or the <a href="https://github.com/RANJITHROSAN17/FleetMedic">repository</a>.
+  </p>
+
+  <div class="layout">
+    <div>
+      <section class="card">
+        <h2>Workflow</h2>
+        <div class="pipe" id="pipe"></div>
+        <div class="btns">
+          <button class="primary" id="next">Next step</button>
+          <button id="auto">Run all</button>
+          <button id="reset">Reset</button>
+        </div>
+        <div class="btns" style="margin-top:10px">
+          <span style="color:var(--dim);font-size:12px;align-self:center;margin-right:2px">Try to break it:</span>
+          <button class="danger" id="t-self">Self-approve</button>
+          <button class="danger" id="t-early">Execute too early</button>
+          <button class="danger" id="t-tamper">Tamper proposal</button>
+          <button class="danger" id="t-cross">Cross-tenant</button>
+          <button class="danger" id="t-replay">Replay execute</button>
+          <button class="danger" id="t-expire">Expire approval</button>
+        </div>
+      </section>
+
+      <section class="card" style="margin-top:14px">
+        <h2>Diagnosis (advisory only)</h2>
+        <p id="advisory">Run step 3 to see the advisory diagnosis.</p>
+      </section>
+
+      <section class="card" style="margin-top:14px">
+        <h2>Event log</h2>
+        <ul class="log" id="log"></ul>
+      </section>
+    </div>
+
+    <div>
+      <section class="card">
+        <h2>Simulated state</h2>
+        <table>
+          <tbody>
+            <tr><th>Incident</th><td class="mono" id="s-inc">—</td></tr>
+            <tr><th>State</th><td class="mono" id="s-state">—</td></tr>
+            <tr><th>Tenant A service</th><td class="mono" id="s-a">—</td></tr>
+            <tr><th>Tenant B service</th><td class="mono" id="s-b">—</td></tr>
+            <tr><th>Alerts</th><td class="mono" id="s-alerts">—</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card" style="margin-top:14px">
+        <h2>Proposal &amp; approval</h2>
+        <table>
+          <tbody>
+            <tr><th>Proposal</th><td class="mono" id="s-prop">—</td></tr>
+            <tr><th>Status</th><td class="mono" id="s-pstat">—</td></tr>
+            <tr><th>Requester</th><td class="mono" id="s-req">—</td></tr>
+            <tr><th>Approver</th><td class="mono" id="s-app">—</td></tr>
+            <tr><th>Expires</th><td class="mono" id="s-exp">—</td></tr>
+            <tr><th>Used</th><td class="mono" id="s-used">—</td></tr>
+            <tr><th>Digest (issued)</th><td class="mono hex" id="s-dig">—</td></tr>
+            <tr><th>Digest (recomputed)</th><td class="mono hex" id="s-dig2">—</td></tr>
+            <tr><th>Digest match</th><td class="mono" id="s-match">—</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card" style="margin-top:14px">
+        <h2>Receipt</h2>
+        <p class="mono" style="margin:0;color:var(--dim)" id="s-receipt">Not generated yet.</p>
+      </section>
+    </div>
+  </div>
+
+  <p class="foot">
+    Digests are real SHA-256 over the same canonical JSON the server uses
+    (<code>sort_keys</code>, separators <code>,</code> <code>:</code>), so the hex you
+    see equals what <code>engine/core.py</code> would produce. The detail endpoints,
+    approval expiry, replay protection and tenant partition are all mirrored.
+    Code: <a href="https://github.com/RANJITHROSAN17/FleetMedic">github.com/RANJITHROSAN17/FleetMedic</a>
+  </p>
+
+</main>
+<script>
+"use strict";
+
+/* ---------------------------------------------------------------- sha256
+   Compact synchronous SHA-256 so this works from file:// too, where
+   crypto.subtle is unavailable. Verified against hashlib in the repo tests. */
+function sha256hex(str) {
+  var K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  var H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  var bytes = [];
+  for (var i = 0; i < str.length; i++) {
+    var c = str.charCodeAt(i);
+    if (c < 0x80) bytes.push(c);
+    else if (c < 0x800) { bytes.push(0xc0 | (c >> 6), 0x80 | (c & 63)); }
+    else { bytes.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63)); }
+  }
+  var bitLen = bytes.length * 8;
+  bytes.push(0x80);
+  while (bytes.length % 64 !== 56) bytes.push(0);
+  for (var sh = 56; sh >= 0; sh -= 8) bytes.push((bitLen / Math.pow(2, sh)) & 0xff);
+
+  function rr(x, n) { return (x >>> n) | (x << (32 - n)); }
+  for (var off = 0; off < bytes.length; off += 64) {
+    var w = new Array(64);
+    for (var j = 0; j < 16; j++) {
+      w[j] = (bytes[off + j * 4] << 24) | (bytes[off + j * 4 + 1] << 16) |
+             (bytes[off + j * 4 + 2] << 8) | bytes[off + j * 4 + 3];
+    }
+    for (var j2 = 16; j2 < 64; j2++) {
+      var s0 = rr(w[j2-15],7) ^ rr(w[j2-15],18) ^ (w[j2-15] >>> 3);
+      var s1 = rr(w[j2-2],17) ^ rr(w[j2-2],19) ^ (w[j2-2] >>> 10);
+      w[j2] = (w[j2-16] + s0 + w[j2-7] + s1) | 0;
+    }
+    var a=H[0],b=H[1],c2=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+    for (var k = 0; k < 64; k++) {
+      var S1 = rr(e,6) ^ rr(e,11) ^ rr(e,25);
+      var ch = (e & f) ^ (~e & g);
+      var t1 = (h + S1 + ch + K[k] + w[k]) | 0;
+      var S0 = rr(a,2) ^ rr(a,13) ^ rr(a,22);
+      var mj = (a & b) ^ (a & c2) ^ (b & c2);
+      var t2 = (S0 + mj) | 0;
+      h=g; g=f; f=e; e=(d+t1)|0; d=c2; c2=b; b=a; a=(t1+t2)|0;
+    }
+    H[0]=(H[0]+a)|0; H[1]=(H[1]+b)|0; H[2]=(H[2]+c2)|0; H[3]=(H[3]+d)|0;
+    H[4]=(H[4]+e)|0; H[5]=(H[5]+f)|0; H[6]=(H[6]+g)|0; H[7]=(H[7]+h)|0;
+  }
+  return H.map(function (x) { return ("00000000" + (x >>> 0).toString(16)).slice(-8); }).join("");
+}
+
+/* Canonical JSON matching Python json.dumps(sort_keys=True, separators=(',',':')) */
+function canonical(v) {
+  if (Array.isArray(v)) return "[" + v.map(canonical).join(",") + "]";
+  if (v && typeof v === "object") {
+    return "{" + Object.keys(v).sort().map(function (k) {
+      return JSON.stringify(k) + ":" + canonical(v[k]);
+    }).join(",") + "}";
+  }
+  return JSON.stringify(v);
+}
+
+/* ------------------------------------------------------------- the state */
+const ACTION = "sim.rollback-release.v1";
+const TARGET = "stable";
+const APPROVAL_WINDOW_MS = 300 * 1000;
+
+function freshState() {
+  return {
+    incidents: {},                       // incident id -> {tenant, state, evidence}
+    services: {                          // mirrors the SQLite service table
+      "tenant-a": { revision: "stable", healthy: 1 },
+      "tenant-b": { revision: "stable", healthy: 1 }
+    },
+    proposals: {},                       // proposal id -> record
+    actor: "a-operator",
+    approver: "a-approver",
+    step: 0,
+    audit: []
+  };
+}
+let S = freshState();
+
+const PERSONAS = { "a-operator": "tenant-a", "a-approver": "tenant-a", "b-operator": "tenant-b" };
+
+function now() { return Date.now(); }
+function rid(prefix) {
+  let s = "";
+  for (let i = 0; i < 12; i++) s += "0123456789abcdef"[Math.floor(Math.random() * 16)];
+  return prefix + "-" + s;
+}
+function audit(event, detail, ok) {
+  S.audit.push({ ts: new Date().toLocaleTimeString(), event: event, detail: detail, ok: ok });
+}
+function payloadFor(tenant, incidentId, resource) {
+  return {
+    tenant: tenant, incident: incidentId, resource: resource,
+    action: ACTION, target: TARGET, evidence: ["deploy-1", "health-1"]
+  };
+}
+
+/* --------------------------------------------------------- transitions */
+function createIncident() {
+  const svc = S.services["tenant-a"];
+  if (svc.revision !== "stable" || svc.healthy !== 1) {
+    audit("incident denied", "Tenant unavailable or service not ready; reset required", false);
+    return false;
+  }
+  const id = rid("inc");
+  const evidence = [{ id: "deploy-1", type: "deployment", revision: "bad", previous: "stable" },
+                    { id: "health-1", type: "health", error_rate: 0.35 }];
+  for (let i = 1; i <= 20; i++) {
+    evidence.push({ id: "alert-" + String(i).padStart(2, "0"), type: "alert", resource: "checkout" });
+  }
+  S.services["tenant-a"] = { revision: "bad", healthy: 0 };
+  S.incidents[id] = { tenant: "tenant-a", state: "INVESTIGATING", resource: "checkout", evidence: evidence };
+  audit("incident_created", id + " · 20 alerts · tenant-a checkout now bad/0", true);
+  return id;
+}
+
+function demoDiagnosis(incidentId) {
+  const inc = S.incidents[incidentId];
+  const alerts = inc.evidence.filter(function (e) { return e.type === "alert"; }).length;
+  const dep = inc.evidence.find(function (e) { return e.type === "deployment"; });
+  const hlt = inc.evidence.find(function (e) { return e.type === "health"; });
+  return "A deployment to revision '" + dep.revision + "' is the most recent change before the alert " +
+    "burst (previous revision '" + dep.previous + "'). The health signal reports an error rate of " +
+    Math.round(hlt.error_rate * 100) + "%, above the 10% attention threshold used by this rule. " +
+    alerts + " alert records reference the same resource, consistent with a single underlying fault. " +
+    "Suggested direction: restore the previously observed stable revision. This is advisory only — " +
+    "it must be proposed, approved by a separate persona and executed as a simulation.\n\n" +
+    "SIMULATED DIAGNOSIS — deterministic rules, not a language model, no model call.";
+}
+
+function propose(incidentId, requester) {
+  const inc = S.incidents[incidentId];
+  if (!inc) { audit("proposal denied", "Not found or not authorized", false); return null; }
+  if (inc.state !== "INVESTIGATING") {
+    audit("proposal denied", "Invalid state (" + inc.state + ")", false);
+    return null;
+  }
+  const id = rid("prop");
+  const payload = payloadFor(inc.tenant, incidentId, inc.resource);
+  const digest = sha256hex(canonical(payload));
+  S.proposals[id] = {
+    id: id, tenant: inc.tenant, incident: incidentId, resource: inc.resource,
+    payload: payload, digest: digest, status: "WAITING_APPROVAL",
+    requester: requester, approver: null, expires: null, used: 0, approvedDigest: null
+  };
+  inc.state = "WAITING_APPROVAL";
+  audit("proposal_created", id + " · digest " + digest.slice(0, 16) + "…", true);
+  return id;
+}
+
+function approve(proposalId, actor) {
+  const p = S.proposals[proposalId];
+  if (!p || p.status !== "WAITING_APPROVAL") {
+    audit("approval denied", "Approval unavailable", false); return false;
+  }
+  if (p.requester === actor) {
+    audit("approval denied", "Separation of duties violated: requester cannot approve", false);
+    return false;
+  }
+  p.approver = actor;
+  p.approvedDigest = p.digest;
+  p.expires = now() + APPROVAL_WINDOW_MS;
+  p.status = "APPROVED";
+  audit("approved", proposalId + " by " + actor + " · expires in 300s", true);
+  return true;
+}
+
+function execute(proposalId, actor) {
+  const p = S.proposals[proposalId];
+  if (!p) { audit("execution denied", "Not authorized or approval invalid", false); return null; }
+  if (p.status === "RESOLVED" || p.used) {
+    audit("execution denied", "Replay blocked: approval already used", false); return null;
+  }
+  if (p.status !== "APPROVED") {
+    audit("execution denied", "Not authorized or approval invalid (status " + p.status + ")", false);
+    return null;
+  }
+  if (p.approvedDigest !== p.digest) {
+    audit("execution denied", "Approval digest does not match proposal", false); return null;
+  }
+  if (p.expires < now()) {
+    audit("execution denied", "Approval expired", false); return null;
+  }
+  // Recompute from the *current* record: catches any tampering after approval.
+  const actual = sha256hex(canonical(p.payload));
+  if (actual !== p.digest) {
+    audit("execution denied", "Action denied or proposal modified (digest mismatch)", false);
+    return null;
+  }
+  if (p.payload.action !== ACTION || p.payload.target !== TARGET || p.resource !== "checkout") {
+    audit("execution denied", "Action denied: unexpected action/target", false); return null;
+  }
+  const inc = S.incidents[p.incident];
+  const svc = S.services[p.tenant];
+  if (inc.state !== "WAITING_APPROVAL" || svc.revision !== "bad" || svc.healthy !== 0) {
+    audit("execution denied", "Preconditions changed", false); return null;
+  }
+  p.used = 1;
+  p.status = "EXECUTING";
+  S.services[p.tenant] = { revision: "stable", healthy: 1 };
+  inc.state = "VERIFYING";
+  audit("simulated_rollback", p.resource + " -> " + TARGET + " (simulator state only)", true);
+
+  // Independent deterministic verification of simulator state.
+  const check = S.services[p.tenant];
+  const success = check.revision === "stable" && check.healthy === 1;
+  inc.state = success ? "RESOLVED" : "ESCALATED";
+  inc.completed = success ? now() : null;
+  p.status = inc.state;
+  audit("verification", "independent check passed=" + success + " (simulated)", success);
+  return inc.state;
+}
+
+function receipt(incidentId) {
+  const inc = S.incidents[incidentId];
+  const props = Object.values(S.proposals).filter(function (p) { return p.incident === incidentId; });
+  const body = {
+    format: "fleetmedic-simulation-receipt-v1",
+    tenant: inc.tenant,
+    incident: incidentId,
+    proposals: props.map(function (p) {
+      return { id: p.id, resource: p.resource, action: p.action || ACTION,
+               target: TARGET, digest: p.digest, status: p.status };
+    }),
+    approvals: props.filter(function (p) { return p.approver; }).map(function (p) {
+      return { proposal_id: p.id, approver: p.approver, expires: p.expires, used: !!p.used };
+    }),
+    events: S.audit.map(function (a) { return { event: a.event, detail: a.detail }; }),
+    limitations: ["synthetic data", "demo actors are not authenticated",
+                  "checksum is not a digital signature"]
+  };
+  return { body: body, sha256: sha256hex(canonical(body)) };
+}
+
+/* --------------------------------------------------------------- render */
+const STAGES = [
+  { t: "Seed tenants", d: "tenant-a and tenant-b checkout on stable/1; fresh synthetic fleet." },
+  { t: "Create incident", d: "Faulty release deployed, 20 alerts seeded, state INVESTIGATING." },
+  { t: "Diagnose (advisory)", d: "Rules cite the deployment and health signal. Cannot approve or execute." },
+  { t: "Create proposal", d: "Exact action + target hashed with SHA-256; WAITING_APPROVAL." },
+  { t: "Approve (separate persona)", d: "Requester cannot approve. Approval bound to the digest, expires in 300s." },
+  { t: "Execute simulation", d: "Digest recomputed, expiry + preconditions checked, approval marked used." },
+  { t: "Verify + receipt", d: "Independent check of simulator state, tenant B unaffected, checksum exported." }
+];
+
+let incidentId = null, proposalId = null;
+
+function render() {
+  const pipe = document.getElementById("pipe");
+  pipe.innerHTML = STAGES.map(function (s, i) {
+    const cls = i < S.step ? "stage done" : (i === S.step ? "stage active" : "stage");
+    return '<div class="' + cls + '"><div class="n">' + (i < S.step ? "✓" : (i + 1)) +
+      '</div><div><div class="t">' + s.t + '</div><div class="d">' + s.d + '</div></div></div>';
+  }).join("");
+
+  const inc = incidentId ? S.incidents[incidentId] : null;
+  const p = proposalId ? S.proposals[proposalId] : null;
+  const a = S.services["tenant-a"], b = S.services["tenant-b"];
+
+  document.getElementById("s-inc").textContent = incidentId || "—";
+  document.getElementById("s-state").textContent = inc ? inc.state : "—";
+  document.getElementById("s-a").textContent = a.revision + "/" + a.healthy + (a.healthy ? " (healthy)" : " (unhealthy)");
+  document.getElementById("s-b").textContent = b.revision + "/" + b.healthy + (b.healthy ? " (healthy)" : " (unhealthy)");
+  document.getElementById("s-alerts").textContent = inc ? inc.evidence.filter(function (e) { return e.type === "alert"; }).length : "—";
+
+  document.getElementById("s-prop").textContent = proposalId || "—";
+  document.getElementById("s-pstat").textContent = p ? p.status : "—";
+  document.getElementById("s-req").textContent = p ? p.requester : "—";
+  document.getElementById("s-app").textContent = p && p.approver ? p.approver : "—";
+  document.getElementById("s-exp").textContent = p && p.expires
+    ? new Date(p.expires).toLocaleTimeString() + " (" + Math.max(0, Math.round((p.expires - now()) / 1000)) + "s)"
+    : "—";
+  document.getElementById("s-used").textContent = p ? (p.used ? "yes" : "no") : "—";
+  document.getElementById("s-dig").textContent = p ? p.digest : "—";
+
+  if (p) {
+    const actual = sha256hex(canonical(p.payload));
+    document.getElementById("s-dig2").textContent = actual;
+    const m = actual === p.digest;
+    document.getElementById("s-match").innerHTML = m
+      ? '<span class="ok">match</span>'
+      : '<span class="no">MISMATCH — proposal altered</span>';
+  } else {
+    document.getElementById("s-dig2").textContent = "—";
+    document.getElementById("s-match").textContent = "—";
+  }
+
+  document.getElementById("log").innerHTML = S.audit.slice().reverse().map(function (x) {
+    const cls = x.ok === false ? "deny" : (x.ok === true ? "pass" : "");
+    return '<li class="' + cls + '"><span class="t">' + x.ts + '</span> ' +
+      '<span class="e">' + x.event + '</span> — ' + x.detail + '</li>';
+  }).join("") || '<li style="color:#90a2b5">No events yet.</li>';
+
+  document.getElementById("next").disabled = S.step >= STAGES.length;
+  document.getElementById("next").textContent = S.step === 0 ? "Start" : "Next step";
+}
+
+function doStep() {
+  try {
+    switch (S.step) {
+      case 0:
+        audit("seeded", "tenant-a and tenant-b checkout = stable/1", true);
+        break;
+      case 1:
+        incidentId = createIncident();
+        if (!incidentId) return;
+        break;
+      case 2:
+        if (!incidentId) return;
+        document.getElementById("advisory").textContent = demoDiagnosis(incidentId);
+        audit("diagnosis_returned", "advisory only; model_called=false (demo rules)", true);
+        break;
+      case 3:
+        proposalId = propose(incidentId, S.actor);
+        if (!proposalId) return;
+        break;
+      case 4:
+        if (!approve(proposalId, S.approver)) return;
+        break;
+      case 5:
+        if (!execute(proposalId, S.actor)) return;
+        break;
+      case 6: {
+        const r = receipt(incidentId);
+        document.getElementById("s-receipt").innerHTML =
+          "checksum (SHA-256):<br><span class='hex'>" + r.sha256 + "</span><br><br>" +
+          "events: " + r.body.events.length + " · proposals: " + r.body.proposals.length +
+          " · approvals: " + r.body.approvals.length +
+          "<br><span style='color:#90a2b5'>Integrity only — not a signature.</span>";
+        audit("receipt_exported", "sha256 " + r.sha256.slice(0, 16) + "… (checksum, not a signature)", true);
+        break;
+      }
+    }
+    S.step++;
+  } finally {
+    render();
+  }
+}
+
+/* ------------------------------------------------------ interrupt tests */
+function guard(fn) {
+  return function () {
+    fn();
+    render();
+  };
+}
+
+document.getElementById("next").addEventListener("click", doStep);
+
+document.getElementById("auto").addEventListener("click", function () {
+  const btn = this;
+  btn.disabled = true;
+  (function run() {
+    if (S.step >= STAGES.length) { btn.disabled = false; return; }
+    doStep();
+    setTimeout(run, 550);
+  })();
+});
+
+document.getElementById("reset").addEventListener("click", function () {
+  S = freshState();
+  incidentId = null; proposalId = null;
+  document.getElementById("advisory").textContent = "Run step 3 to see the advisory diagnosis.";
+  document.getElementById("s-receipt").textContent = "Not generated yet.";
+  audit("reset", "simulation state cleared", true);
+  render();
+});
+
+document.getElementById("t-self").addEventListener("click", guard(function () {
+  const id = proposalId || propose(incidentId || createIncident(), S.actor);
+  if (!id) return;
+  if (!proposalId) proposalId = id;
+  approve(id, S.actor);            // requester trying to approve their own proposal
+}));
+
+document.getElementById("t-early").addEventListener("click", guard(function () {
+  const id = proposalId || propose(incidentId || createIncident(), S.actor);
+  if (!id) return;
+  if (!proposalId) proposalId = id;
+  execute(id, S.actor);            // no approval yet
+}));
+
+document.getElementById("t-tamper").addEventListener("click", guard(function () {
+  const p = S.proposals[proposalId];
+  if (!p) { audit("tamper blocked", "create a proposal first", false); return; }
+  p.payload.target = "latest";     // attacker edits the approved action
+  audit("proposal tampered", "target changed to 'latest' after approval", null);
+  execute(proposalId, S.actor);    // digest recomputation must catch it
+  p.payload.target = TARGET;       // restore so the demo can continue
+}));
+
+document.getElementById("t-cross").addEventListener("click", guard(function () {
+  const inc = S.incidents[incidentId];
+  if (!inc) { audit("cross-tenant blocked", "create an incident first", false); return; }
+  const asker = PERSONAS["b-operator"];
+  if (asker !== inc.tenant) {
+    audit("cross-tenant read denied", "tenant-b asked for a tenant-a incident — 403", false);
+  } else {
+    audit("cross-tenant read allowed", "unexpected", null);
+  }
+  const svc = S.services["tenant-b"];
+  audit("tenant_b_check", "tenant-b unaffected: " + svc.revision + "/" + svc.healthy, true);
+}));
+
+document.getElementById("t-replay").addEventListener("click", guard(function () {
+  if (!proposalId) { audit("replay blocked", "no proposal yet", false); return; }
+  execute(proposalId, S.actor);
+}));
+
+document.getElementById("t-expire").addEventListener("click", guard(function () {
+  const p = S.proposals[proposalId];
+  if (!p || !p.expires) { audit("expiry test", "approve a proposal first", false); return; }
+  p.expires = now() - 1000;
+  audit("approval expired", "expiry moved into the past", null);
+  execute(proposalId, S.actor);
+}));
+
+/* Expose for the automated check that compares digests with Python. */
+window.FleetMedicSim = { sha256hex: sha256hex, canonical: canonical, payloadFor: payloadFor };
+
+audit("simulation loaded", "browser-only mirror of the server state machine", true);
+render();
+</script>
+</body>
+</html>
