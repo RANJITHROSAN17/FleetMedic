@@ -255,7 +255,9 @@ implemented and are not claimed as working.
 | `serve.py` | Hosted entrypoint: seeds synthetic data, binds 0.0.0.0, honours `$PORT` |
 | `run-demo.sh` / `run-demo.ps1` | One-command Scenario A bootstrap (no AWS) |
 | `run-real.sh` | One-command Scenario B bootstrap, with AWS preflight checks |
-| `scripts/verify_aws.py` | Real call + writes `REAL_AWS_EVIDENCE.md` |
+| `scripts/verify_aws.py` | Real call + writes `REAL_AWS_EVIDENCE.md` (AgentCore **or** direct Bedrock) |
+| `scripts/deploy_aws.sh` | One-command App Runner deploy with a Bedrock-only IAM role, plus `--teardown` |
+| `VIDEO_SCRIPT.md` | Shot-by-shot demo script incl. the AWS-console footage the rules require |
 | `simulation.html` | Browser explainer of the workflow; digests parity-tested against Python |
 | `FleetMedicRuntime/` | Selected Runtime source and configuration; **partial scaffold** |
 | `scripts/safety_lab.py` | Repeatable in-memory safety scenarios; no AWS calls |

@@ -64,6 +64,7 @@ def caller_identity(region):
 
 def run(dry_run=False):
     arn = os.getenv("FLEETMEDIC_RUNTIME_ARN", "")
+    model = os.getenv("FLEETMEDIC_BEDROCK_MODEL", "")
     region = os.getenv("AWS_REGION", "ap-southeast-2")
     started = datetime.now(timezone.utc)
     evidence = {
@@ -85,9 +86,12 @@ def run(dry_run=False):
     print("FleetMedic real-AWS verification")
     print("=" * 60)
 
-    if not arn:
-        print("ERROR: FLEETMEDIC_RUNTIME_ARN is not set. Nothing was called.")
+    if not arn and not model:
+        print("ERROR: set FLEETMEDIC_RUNTIME_ARN (AgentCore) or FLEETMEDIC_BEDROCK_MODEL (direct Bedrock).")
+        print("Nothing was called.")
         return 2
+    evidence["path"] = "agentcore-runtime" if arn else "bedrock-converse"
+    evidence["model_id"] = model or None
 
     store = Store(":memory:")
     store.seed()
@@ -108,18 +112,28 @@ def run(dry_run=False):
         print(f"ERROR: could not resolve AWS identity: {exc}")
         return 3
 
-    from engine.runtime_client import RuntimeErrorSafe, diagnose_runtime
+    from engine.runtime_client import RuntimeErrorSafe
 
     t0 = time.perf_counter()
     try:
-        diagnosis = diagnose_runtime(incident, arn, region)
+        if arn:
+            from engine.runtime_client import diagnose_runtime
+
+            diagnosis = diagnose_runtime(incident, arn, region)
+            label = "agentcore_diagnosis"
+        else:
+            from engine.bedrock_direct import diagnose_bedrock
+
+            diagnosis = diagnose_bedrock(incident, model_id=model, region=region)
+            label = "bedrock_diagnosis"
     except RuntimeErrorSafe as exc:
-        print(f"ERROR: AgentCore diagnosis failed: {exc}")
-        print("Nothing was fabricated. Check the Runtime ARN, region, identity and permissions.")
+        print(f"ERROR: real diagnosis failed: {exc}")
+        print("Nothing was fabricated. Check the model/Runtime, region, identity and permissions.")
         return 4
     latency = round((time.perf_counter() - t0) * 1000, 1)
-    step("agentcore_diagnosis", latency_ms=latency, source=diagnosis.get("source"),
-         advisory_only=diagnosis.get("advisory_only"), diagnosis=diagnosis.get("diagnosis"))
+    step(label, latency_ms=latency, source=diagnosis.get("source"),
+         advisory_only=diagnosis.get("advisory_only"), model_called=diagnosis.get("model_called"),
+         diagnosis=diagnosis.get("diagnosis"))
 
     proposal = store.propose("tenant-a", incident_id, "a-operator")
     step("proposal_created", proposal_id=proposal["proposal_id"], action=proposal["action"],
@@ -143,6 +157,7 @@ def run(dry_run=False):
          events=len(receipt["body"]["events"]))
 
     evidence["result"] = {
+        "path": evidence["path"],
         "real_model_called": True,
         "model_output_nonempty": bool(diagnosis.get("diagnosis")),
         "workflow_state": outcome["state"],
@@ -165,6 +180,8 @@ def write_report(evidence, receipt):
         "",
         "## Result",
         "",
+        f"- Path: **{evidence['result'].get('path', 'n/a')}**",
+        f"- Model: `{evidence.get('model_id') or 'via AgentCore Runtime'}`",
         f"- Real model call: **{evidence['result']['real_model_called']}**",
         f"- Workflow outcome: **{evidence['result']['workflow_state']}**",
         f"- Receipt checksum valid: **{evidence['result']['receipt_valid']}**",
@@ -173,7 +190,7 @@ def write_report(evidence, receipt):
         "",
     ]
     for s in evidence["steps"]:
-        if s["step"] == "agentcore_diagnosis":
+        if s["step"] in ("agentcore_diagnosis", "bedrock_diagnosis"):
             lines += ["> " + str(s["diagnosis"]).replace("\n", "\n> "), "",
                       f"Source: `{s['source']}` · latency: {s['latency_ms']} ms", ""]
     lines += ["## Steps", "", "| Step | Detail |", "|---|---|"]
