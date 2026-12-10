@@ -89,11 +89,11 @@ badge and AWS console footage. Script: [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md).
 
 - [ARCHITECTURE_AS_BUILT.md](ARCHITECTURE_AS_BUILT.md) — what actually runs,
   implemented vs. proposed (use this one)
-- [FleetMedic_Architecture.mmd](FleetMedic_Architecture.mmd) — proposed target
+- [ARCHITECTURE_DIAGRAM.mmd](ARCHITECTURE_DIAGRAM.mmd) — proposed target
 
 ## HLD document
 
-[FleetMedic_Phase2_HLD.md](FleetMedic_Phase2_HLD.md)
+[DESIGN_PROPOSED.md](DESIGN_PROPOSED.md)
 
 ## Testing instructions (paste into the form)
 

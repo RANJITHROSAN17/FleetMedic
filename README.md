@@ -11,6 +11,10 @@ approve it, and proves what happened afterwards.
 
 AI advises. It never approves or executes.
 
+> **Not sure which file to read?** Several files have similar names because the
+> project documents both what was built and what was proposed. See
+> **[REPOSITORY_MAP.md](REPOSITORY_MAP.md)** for a one-table answer.
+
 ---
 
 ## Try it in 30 seconds — no install, no AWS
@@ -291,7 +295,7 @@ Browser → FastAPI (engine/api.py) → diagnosis resolution:
          → receipt (engine/receipt.py, SHA-256 checksum)
 ```
 
-`FleetMedic_Architecture.mmd` and `FleetMedic_Phase2_HLD.md` describe a
+`ARCHITECTURE_DIAGRAM.mmd` and `DESIGN_PROPOSED.md` describe a
 **proposed** production design (Memory, Gateway, Identity, DevOps Agent). Those
 are **not implemented** and are not claimed as working.
 

@@ -1,4 +1,10 @@
-# FleetMedic: submission readiness and implementation plan
+# FleetMedic: submission checklist
+
+> **Not part of the judge's reading path.** This is the maintainer's checklist of
+> what is done and what is still outstanding. The actual submission material is
+> [SUBMISSION.md](SUBMISSION.md); the project overview is [README.md](README.md).
+> Renamed from `SUBMISSION_READINESS.md`, which sat next to `SUBMISSION.md` and
+> read like a near-duplicate.
 
 **Status: submission-ready for judging as an interactive demo; not production-ready.**
 

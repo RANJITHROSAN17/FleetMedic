@@ -11,7 +11,7 @@ screen-recording capability in this environment, so the "screen" is drawn
 rather than filmed. The scene layout mirrors `web/index.html`.
 
 Usage:
-    python scripts/render_demo_video.py --capture capture --out demo_video/fleetmedic_demo.mp4
+    python scripts/render_demo_video.py --capture demo_video/capture --out demo_video/fleetmedic_demo.mp4
 """
 import argparse
 import json
@@ -641,7 +641,7 @@ def build_scenes(capture_dir=None):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--capture", default="capture")
+    ap.add_argument("--capture", default="demo_video/capture")
     ap.add_argument("--out", default="demo_video/fleetmedic_demo.mp4")
     ap.add_argument("--stills", help="write one PNG per scene here and stop")
     ap.add_argument("--srt", help="also write a subtitle file for the cut")

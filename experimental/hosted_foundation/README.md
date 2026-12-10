@@ -1,5 +1,10 @@
 # Hosted foundation — incomplete, not deployable
 
+> **Moved here from the repository root.** It previously sat beside the shipping
+> code as `FleetMedic_Hosted_Foundation/`, which made an abandoned spike look
+> like part of the product. `experimental/` holds work that is **not** built,
+> tested in CI, or deployed. Nothing in the running demo imports it.
+
 This is an experimental code spike for a future hosted judge application. It is not a submission-ready app, not an infrastructure template, and does not create a demo URL. Do not expose or deploy it. It does not replace the existing local simulator or the deployed Runtime.
 
 What is implemented: a Lambda-style handler accepts a verified JWT-authorizer context, supplies a fixed synthetic incident to AgentCore Runtime and returns an advisory response. Tests use a fake client and cover missing claims, unwanted request body, missing configuration, invalid route and a successful synthetic call. No AWS services are called in tests.

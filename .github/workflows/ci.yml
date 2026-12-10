@@ -66,6 +66,13 @@ jobs:
           sys.exit(0 if out.returncode == 0 else 1)
           PY
 
+      - name: Experimental spike tests
+        # The hosted_foundation spike is not part of the product, but leaving
+        # its 18 tests unrun meant the folder could rot unnoticed. It must keep
+        # passing; it is never deployed.
+        working-directory: experimental/hosted_foundation
+        run: python -m unittest discover -s tests -v
+
       - name: Safety lab
         run: python scripts/safety_lab.py --repetitions 2 --output /tmp/safety-lab.json
 

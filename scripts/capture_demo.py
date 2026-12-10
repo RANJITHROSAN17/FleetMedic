@@ -8,7 +8,7 @@ Run it with the server up:
 
     FLEETMEDIC_DEMO_MODE=1 FLEETMEDIC_ALLOW_RESET=1 \
         .venv/bin/python -m uvicorn engine.api:app --port 8010 &
-    python scripts/capture_demo.py --base http://127.0.0.1:8010 --out capture
+    python scripts/capture_demo.py --base http://127.0.0.1:8010 --out demo_video/capture
 
 Every field the video shows comes from these files; re-running this against a
 live AWS deployment would show a real model call instead of the rule engine,
@@ -58,7 +58,7 @@ def save(folder, name, payload):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", default="http://127.0.0.1:8010")
-    parser.add_argument("--out", default="capture")
+    parser.add_argument("--out", default="demo_video/capture")
     args = parser.parse_args()
 
     out = Path(args.out)
