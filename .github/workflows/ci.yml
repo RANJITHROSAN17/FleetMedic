@@ -96,7 +96,11 @@ jobs:
           python -c 'import json;assert json.load(open("/tmp/exec.json"))["state"]=="RESOLVED"'
 
           curl -fsS $A "http://127.0.0.1:8000/incidents/$INC/receipt" >/dev/null
-          curl -fsS -o /dev/null http://127.0.0.1:8000/
+
+          # The repo root also holds index.html for GitHub Pages. The server must
+          # still serve the operator console at '/', not that landing page.
+          curl -fsS http://127.0.0.1:8000/ > /tmp/root.html
+          grep -q 'mode-tag' /tmp/root.html || { echo "server / is not the console"; exit 1; }
           echo "judge flow OK"
 
   web:
