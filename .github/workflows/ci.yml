@@ -28,14 +28,43 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
-          pip install httpx2
+          pip install -r requirements-dev.txt
+
+      - name: Test tooling is actually importable
+        # Guards a silent failure mode: installing the wrong HTTP client made
+        # every TestClient test skip, so CI stayed green while the route tests
+        # never ran. Fail loudly instead.
+        run: |
+          python - <<'PY'
+          import sys
+          try:
+              import httpx
+              from fastapi.testclient import TestClient
+          except Exception as exc:
+              sys.exit(f"TestClient unavailable ({exc}); install requirements-dev.txt")
+          print(f"httpx {httpx.__version__} - TestClient importable")
+          PY
 
       - name: Unit and integration tests
         # No AWS credentials exist in CI by design: the suite must pass offline.
         env:
           FLEETMEDIC_DEMO_MODE: "1"
-        run: python -m unittest discover -s tests -v
+        run: |
+          python - <<'PY'
+          import re, subprocess, sys
+          out = subprocess.run(
+              [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"],
+              capture_output=True, text=True)
+          sys.stderr.write(out.stderr)
+          print(out.stdout[-3000:])
+          m = re.search(r"skipped=(\d+)", out.stderr)
+          skipped = int(m.group(1)) if m else 0
+          # The route tests must actually execute in CI; a large skip count
+          # means the tooling is missing, not that the tests are optional.
+          if skipped > 2:
+              sys.exit(f"{skipped} tests skipped - route tests are not running in CI")
+          sys.exit(0 if out.returncode == 0 else 1)
+          PY
 
       - name: Safety lab
         run: python scripts/safety_lab.py --repetitions 2 --output /tmp/safety-lab.json

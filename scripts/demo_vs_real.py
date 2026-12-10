@@ -318,9 +318,12 @@ def main():
 
     try:
         import fastapi  # noqa: F401
+        # FastAPI's TestClient needs the `httpx` module. `httpx2` is a different
+        # distribution and does not satisfy this import.
         import httpx   # noqa: F401
+        from fastapi.testclient import TestClient  # noqa: F401
     except ImportError as e:
-        print(f"Missing dependency: {e}. Install with: pip install -r requirements.txt")
+        print(f"Missing dependency: {e}. Install with: pip install -r requirements-dev.txt")
         return 2
 
     runs = [run_once("demo")]

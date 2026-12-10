@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-10T06:29:21.585389+00:00",
+  "generated": "2026-12-10T06:33:34.463429+00:00",
   "runs": [
     {
       "mode": "demo",
@@ -20,7 +20,7 @@
         "deployment",
         "health"
       ],
-      "diagnose_ms": 4.7,
+      "diagnose_ms": 5.1,
       "diagnose_status": 200,
       "diagnose_body": {
         "diagnosis": "A deployment to revision 'bad' is the most recent change before the alert burst (previous revision 'stable'). The health signal reports an error rate of 35%, which is above the 10% attention threshold used by this rule. 20 alert records reference the same resource, which is consistent with a single underlying fault rather than 20 independent incidents. Suggested direction: restoring the previously observed stable revision is the least-surprising candidate action. This is advisory only \u2014 it must be proposed, approved by a separate persona and executed as a simulation by the operator.",
@@ -56,7 +56,7 @@
           "simulated": true
         },
         "receipt_status": 200,
-        "receipt_sha256": "16224c7a6c74173a6a78ab7023fc6b99cd91fe953ca5f849e93781f9adb678c8",
+        "receipt_sha256": "157c71d82eb7dc6f5448f81ddf9a6e949d9d9d021a663685507d2e8d00afcfd2",
         "receipt_valid": true,
         "receipt_limitations": [
           "synthetic data",
@@ -91,7 +91,7 @@
         "deployment",
         "health"
       ],
-      "diagnose_ms": 117.8,
+      "diagnose_ms": 120.5,
       "diagnose_status": 503,
       "diagnose_body": {
         "detail": "Amazon Bedrock diagnosis is temporarily unavailable; check server logs and IAM permissions"

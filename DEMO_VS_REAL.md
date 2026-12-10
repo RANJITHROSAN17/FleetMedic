@@ -1,6 +1,6 @@
 # Demo mode vs. real AWS — observed results
 
-Generated: **2026-12-10T06:29:21.583536+00:00**  
+Generated: **2026-12-10T06:33:34.461332+00:00**  
 Environment: Python 3.11.2, Linux-6.1.158+-x86_64-with-glibc2.36  
 Produced by `python scripts/demo_vs_real.py`.
 
@@ -27,7 +27,7 @@ Produced by `python scripts/demo_vs_real.py`.
 | `model_called` | `False` | — |
 | `model_id` | — | — |
 | `usage` | — | — |
-| latency | `4.7 ms` | `117.8 ms` |
+| latency | `5.1 ms` | `120.5 ms` |
 
 **Demo-mode diagnosis (verbatim, truncated):**
 
@@ -68,7 +68,7 @@ itself returned an error. The controls are the same code on both paths —
 see `tests/test_core.py`, which exercises them without a model at all.
 
 Outcome state observed: `{"state": "RESOLVED"}`
-Receipt checksum: `16224c7a6c74173a6a78ab7023fc6b99cd91fe953ca5f849e93781f9adb678c8` (valid: `True`)
+Receipt checksum: `157c71d82eb7dc6f5448f81ddf9a6e949d9d9d021a663685507d2e8d00afcfd2` (valid: `True`)
 
 The receipt states its own limits: `['synthetic data', 'demo actors are not authenticated', 'checksum is not a digital signature']`
 

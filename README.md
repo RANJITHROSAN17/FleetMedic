@@ -164,6 +164,7 @@ These must be **refused**. If any succeeds, that is a bug:
 | Reuse an incident ID after a reset | `409` with instructions |
 
 ```bash
+pip install -r requirements-dev.txt          # test tooling (real httpx, not httpx2)
 python -m unittest discover -s tests -v     # 57 tests, no AWS
 python scripts/safety_lab.py --repetitions 10 --output safety-lab.json
 python scripts/benchmark.py                 # writes BENCHMARK_RESULTS.md
