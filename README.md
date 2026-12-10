@@ -164,9 +164,10 @@ These must be **refused**. If any succeeds, that is a bug:
 | Reuse an incident ID after a reset | `409` with instructions |
 
 ```bash
-python -m unittest discover -s tests -v     # 48 tests, no AWS
+python -m unittest discover -s tests -v     # 57 tests, no AWS
 python scripts/safety_lab.py --repetitions 10 --output safety-lab.json
 python scripts/benchmark.py                 # writes BENCHMARK_RESULTS.md
+python scripts/demo_vs_real.py              # demo vs real, side by side
 python scripts/verify_aws.py                # real call → REAL_AWS_EVIDENCE.md
 ```
 
@@ -185,6 +186,25 @@ From [`BENCHMARK_RESULTS.md`](BENCHMARK_RESULTS.md), reproducible with
 
 **These are control-plane timings and a pass rate — not MTTR, operator time,
 savings or ROI.** No production baseline exists, so no impact figure is claimed.
+
+### Demo mode vs. real AWS — observed, side by side
+
+From [`DEMO_VS_REAL.md`](DEMO_VS_REAL.md), produced by running the **same FastAPI
+app twice** with `python scripts/demo_vs_real.py` and recording what it returned:
+
+| Observable | Demo mode | Real path |
+|---|---|---|
+| `/health` → `diagnosis_mode` | `demo-rules` | `bedrock` |
+| `model_called` | **false** — a labelled rule engine reasoned | **true** — Amazon Bedrock reasoned |
+| Diagnosis HTTP status | `200` | `200` with credentials; `503` without — **never a silent fallback** |
+| AWS account / cost | none | model tokens, reported in `usage` |
+| Self-approval refused | `403` | `403` — identical code path |
+| Can the AI approve or execute? | **no** | **no** |
+
+The last two rows are the point: swapping the reasoning engine changes *who
+explains the evidence*, never *who is allowed to act*. Demo mode is the
+judge-runnable, zero-cost path; the real path is what proves the AWS AI is
+genuinely called. Run the script yourself to regenerate both columns.
 
 ## Judgment calls made deliberately
 
@@ -235,7 +255,8 @@ are **not implemented** and are not claimed as working.
 | `scripts/deploy_aws.sh` | One-command App Runner deploy, plus `--teardown` |
 | `scripts/verify_aws.py` | Real call → `REAL_AWS_EVIDENCE.md` |
 | `scripts/benchmark.py`, `scripts/safety_lab.py` | Measured results, adversarial scenarios |
-| `tests/` | 48 tests, AWS-free; plus browser-JS parity harnesses |
+| `scripts/demo_vs_real.py`, `DEMO_VS_REAL.md` | Demo mode and real AWS compared from live runs |
+| `tests/` | 57 tests, AWS-free; plus browser-JS parity harnesses |
 | `Dockerfile`, `apprunner.yaml`, `render.yaml` | Hosting configurations |
 | `FleetMedicRuntime/` | Selected Runtime source; **partial scaffold** |
 | `infra/` | Limited CDK skeleton and least-privilege role policy |

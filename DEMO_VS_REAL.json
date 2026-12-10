@@ -1,0 +1,105 @@
+{
+  "generated": "2026-12-10T06:29:21.585389+00:00",
+  "runs": [
+    {
+      "mode": "demo",
+      "launch_env": {
+        "FLEETMEDIC_DEMO_MODE": "1"
+      },
+      "health": {
+        "status": "ok",
+        "mode": "SIMULATED",
+        "diagnosis_mode": "demo-rules",
+        "security": "DEMO \u2014 synthetic data only; demo personas are not authenticated"
+      },
+      "reset_status": 200,
+      "trigger_status": 200,
+      "evidence_count": 22,
+      "evidence_types": [
+        "alert",
+        "deployment",
+        "health"
+      ],
+      "diagnose_ms": 4.7,
+      "diagnose_status": 200,
+      "diagnose_body": {
+        "diagnosis": "A deployment to revision 'bad' is the most recent change before the alert burst (previous revision 'stable'). The health signal reports an error rate of 35%, which is above the 10% attention threshold used by this rule. 20 alert records reference the same resource, which is consistent with a single underlying fault rather than 20 independent incidents. Suggested direction: restoring the previously observed stable revision is the least-surprising candidate action. This is advisory only \u2014 it must be proposed, approved by a separate persona and executed as a simulation by the operator.",
+        "source": "DEMO RULE ENGINE (no model call, no AWS)",
+        "simulated_evidence": true,
+        "advisory_only": true,
+        "simulated": true,
+        "model_called": false,
+        "disclosure": "SIMULATED DIAGNOSIS \u2014 deterministic rules, not a language model. This hosted demo runs without AWS so judges can exercise the full workflow. The real AgentCore Runtime + Strands + Amazon Bedrock path is used whenever FLEETMEDIC_RUNTIME_ARN is configured.",
+        "rules_fired": [
+          "deployment_revision_precedes_alerts",
+          "error_rate_above_threshold",
+          "alerts_share_one_resource"
+        ],
+        "evidence_cited": [
+          "deploy-1",
+          "health-1",
+          "alert-01",
+          "alert-02",
+          "alert-03",
+          "alert-04"
+        ]
+      },
+      "controls": {
+        "propose_status": 200,
+        "self_approval_status": 403,
+        "self_approval_detail": "Approver required",
+        "separate_approval_status": 200,
+        "separate_approval_detail": null,
+        "execute_status": 200,
+        "execute_body": {
+          "state": "RESOLVED",
+          "simulated": true
+        },
+        "receipt_status": 200,
+        "receipt_sha256": "16224c7a6c74173a6a78ab7023fc6b99cd91fe953ca5f849e93781f9adb678c8",
+        "receipt_valid": true,
+        "receipt_limitations": [
+          "synthetic data",
+          "demo actors are not authenticated",
+          "checksum is not a digital signature"
+        ]
+      }
+    },
+    {
+      "mode": "real",
+      "launch_env": {
+        "FLEETMEDIC_BEDROCK_MODEL": "amazon.nova-lite-v1:0",
+        "AWS_REGION": "ap-southeast-2"
+      },
+      "health": {
+        "status": "ok",
+        "mode": "SIMULATED",
+        "diagnosis_mode": "bedrock",
+        "security": "DEMO \u2014 synthetic data only; demo personas are not authenticated",
+        "model_budget": {
+          "per_client_limit": 5,
+          "window_seconds": 3600,
+          "daily_limit": 300,
+          "used_today": 0
+        }
+      },
+      "reset_status": 200,
+      "trigger_status": 200,
+      "evidence_count": 22,
+      "evidence_types": [
+        "alert",
+        "deployment",
+        "health"
+      ],
+      "diagnose_ms": 117.8,
+      "diagnose_status": 503,
+      "diagnose_body": {
+        "detail": "Amazon Bedrock diagnosis is temporarily unavailable; check server logs and IAM permissions"
+      },
+      "controls": {
+        "skipped": "diagnosis did not succeed, so no proposal was created"
+      }
+    }
+  ],
+  "real_succeeded": false
+}

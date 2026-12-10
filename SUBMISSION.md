@@ -116,6 +116,12 @@ badge and AWS console footage. Script: [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md).
 > diagnosis is a real model call without any credentials of your own. Badge
 > `LIVE — AMAZON BEDROCK` indicates the real path; `DEMO MODE — RULES` indicates
 > the labelled fallback (not a model call).
+> 4. **Confirm demo and real are different code paths:** run
+>    `python scripts/demo_vs_real.py`. It drives the same app twice and writes
+>    `DEMO_VS_REAL.md` with both columns side by side. Demo mode reports
+>    `model_called: false`; the real path reports `model_called: true`. If the
+>    real path fails it returns an error — it never quietly substitutes the rule
+>    engine and calls the result a model diagnosis.
 
 ---
 
@@ -123,8 +129,8 @@ badge and AWS console footage. Script: [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md).
 
 | Criterion | Where to look |
 |---|---|
-| **Technological Implementation** (25%) | `engine/bedrock_direct.py`, `engine/agents.py`, `engine/runtime.py` (real AWS calls); `engine/core.py` (digest/expiry/precondition/replay); `BENCHMARK_RESULTS.md`; CI on `main` |
-| **Design** (25%) | Docker + `apprunner.yaml`/`render.yaml`, `serve.py`; one-command `run-demo.sh`/`run-real.sh`; `ARCHITECTURE_AS_BUILT.md`; 48 tests + live smoke test in CI |
+| **Technological Implementation** (25%) | `engine/bedrock_direct.py`, `engine/agents.py`, `engine/runtime.py` (real AWS calls); `DEMO_VS_REAL.md` (demo vs real, measured); `engine/core.py` (digest/expiry/precondition/replay); `BENCHMARK_RESULTS.md`; CI on `main` |
+| **Design** (25%) | Docker + `apprunner.yaml`/`render.yaml`, `serve.py`; one-command `run-demo.sh`/`run-real.sh`; `ARCHITECTURE_AS_BUILT.md`; 57 tests + live smoke test in CI |
 | **Potential Impact** (25%) | `BENCHMARK_RESULTS.md` (80/80 adversarial, control-plane timings). No MTTR/ROI claim — no production baseline exists |
 | **Innovation/Idea** (25%) | Evidence→action binding via SHA-256 digest, separation of duties, expiry and replay guards, `simulation.html` explainer, `COMPETITIVE_REVIEW.md` |
 

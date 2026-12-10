@@ -40,6 +40,31 @@ jobs:
       - name: Safety lab
         run: python scripts/safety_lab.py --repetitions 2 --output /tmp/safety-lab.json
 
+      - name: Demo-vs-real comparison is honest and reproducible
+        # Regenerates the report in CI (no AWS credentials exist here), then
+        # asserts the script recorded the fail-closed path instead of inventing
+        # a model success, and that the committed report matches its JSON.
+        env:
+          FLEETMEDIC_DEMO_MODE: ""
+        run: |
+          python scripts/demo_vs_real.py
+          python - <<'PY'
+          import json, sys
+          data = json.load(open("DEMO_VS_REAL.json"))
+          demo = next(r for r in data["runs"] if r["mode"] == "demo")
+          real = next(r for r in data["runs"] if r["mode"] == "real")
+          if demo["diagnose_body"].get("model_called") is not False:
+              sys.exit("demo mode must never report a model call")
+          if demo["diagnose_status"] != 200:
+              sys.exit("demo mode must succeed offline")
+          if real["diagnose_status"] == 200 and real["diagnose_body"].get("model_called") is not True:
+              sys.exit("a 200 on the real path must mean the model was actually called")
+          if real["diagnose_status"] != 200 and "diagnosis" in real["diagnose_body"]:
+              sys.exit("a failed real call must not carry a diagnosis")
+          print(f"demo={demo['diagnose_status']} (model_called={demo['diagnose_body'].get('model_called')}), "
+                f"real={real['diagnose_status']} - no fabricated success")
+          PY
+
   demo-smoke:
     name: Demo boots and serves (no AWS)
     runs-on: ubuntu-latest
@@ -166,6 +191,29 @@ jobs:
           PY
           node --check /tmp/arch.js
           node tests/web/architecture-flow.mjs
+
+      - name: No hosted page links to a dead README anchor
+        run: |
+          python - <<'PY'
+          import pathlib, re, sys
+          readme = pathlib.Path("README.md").read_text()
+          def slug(t):
+              t = re.sub(r"[^\w\s-]", "", t.lower())
+              return re.sub(r"\s+", "-", t.strip())
+          anchors = {slug(h) for h in re.findall(r"^#+\s+(.*)$", readme, re.M)}
+          bad = []
+          for page in ["index.html", "simulation.html", "architecture.html"]:
+              for url in re.findall(r'href="([^"]*#([^"]+))"', pathlib.Path(page).read_text()):
+                  full, frag = url
+                  # GitHub renders #readme and #{repo-name} as the top of the file.
+                  if frag in ("readme", "fleetmedic"):
+                      continue
+                  if "github.com/RANJITHROSAN17/FleetMedic" in full and frag not in anchors:
+                      bad.append(f"{page} -> #{frag} (no such README heading)")
+          if bad:
+              print("\n".join(bad)); sys.exit(1)
+          print(f"all README anchors resolve ({len(anchors)} headings checked)")
+          PY
 
       - name: Every hosted page links to the others
         run: |
