@@ -1,7 +1,23 @@
 # FleetMedic — original local console notes (Windows)
 
-> Superseded by the cross-platform instructions in [README.md](README.md) and
-> [DEPLOY.md](DEPLOY.md). Kept for the original Windows setup detail.
+> ## Status: historical, superseded, do not follow as a first-time guide
+>
+> **Use [README.md](README.md) instead.** It is the current, tested instruction
+> set, with copy-paste commands for Windows (`run-demo.cmd`, `run-real.cmd`) and
+> macOS/Linux.
+>
+> This file is kept only to record what the original Windows workflow looked
+> like. Concretely, it is out of date in these ways:
+>
+> | This file says | Current state |
+> |---|---|
+> | `py -3.14 -m venv .venv` | Any Python 3.10+ works; launchers pick it automatically |
+> | Launch with `.\\.venv\\Scripts\\Activate.ps1` then `uvicorn` | Use `run-demo.cmd` / `run-real.cmd`, which set up the venv and seed data |
+> | Needs `FLEETMEDIC_RUNTIME_ARN` pasted by hand | Optional; `FLEETMEDIC_BEDROCK_MODEL` alone is enough for real mode |
+> | `$env:AWS_PROFILE = 'fleetmedic'` | Your profile name is whatever `aws configure` created ([AWS_SETUP.md](AWS_SETUP.md)) |
+> | "A $5 budget target is not an enforced cap" | Superseded by the per-client/per-day cap in `engine/guard.py` |
+>
+> Nothing below is required to run or judge the project.
 
 This is a local-only development snapshot, not a secure hosted application. It combines the Arena simulator and receipt enhancements with selected Runtime files downloaded from your Drive. The uploaded Runtime folder did not include the complete AgentCore CLI scaffold or the prior smoke-test script. The copied runtime configuration is not a deployable standalone stack. Preserve your existing Windows Runtime project; do not overwrite or redeploy it with this snapshot.
 

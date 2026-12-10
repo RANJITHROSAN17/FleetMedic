@@ -87,6 +87,14 @@ python scripts/check_build.py
 It reports which files are present, which are missing, and links the current
 download. A downloaded ZIP never updates itself.
 
+**If you want to check the project's own claims**, it ships the tooling it uses
+on itself:
+
+```
+python scripts/check_docs.py      # every count, limit and link matches the code
+python scripts/check_aws_setup.py # what is still missing before real mode
+```
+
 > Unzip to a **new** folder. GitHub's ZIP contains a folder inside a folder
 > (`FleetMedic-main\FleetMedic-main`), so `cd` twice, and confirm with
 > `dir serve.py`.
@@ -216,7 +224,7 @@ These must be **refused**. If any succeeds, that is a bug:
 
 ```bash
 pip install -r requirements-dev.txt          # test tooling (real httpx, not httpx2)
-python -m unittest discover -s tests -v     # 91 tests, no AWS
+python -m unittest discover -s tests -v     # 102 tests, no AWS
 python scripts/safety_lab.py --repetitions 10 --output safety-lab.json
 python scripts/benchmark.py                 # writes BENCHMARK_RESULTS.md
 python scripts/demo_vs_real.py              # demo vs real, side by side
@@ -311,7 +319,7 @@ are **not implemented** and are not claimed as working.
 | `scripts/verify_aws.py` | Real call → `REAL_AWS_EVIDENCE.md` |
 | `scripts/benchmark.py`, `scripts/safety_lab.py` | Measured results, adversarial scenarios |
 | `scripts/demo_vs_real.py`, `DEMO_VS_REAL.md` | Demo mode and real AWS compared from live runs |
-| `tests/` | 91 tests, AWS-free; plus browser-JS parity harnesses |
+| `tests/` | 102 tests, AWS-free; plus browser-JS parity harnesses |
 | `Dockerfile`, `apprunner.yaml`, `render.yaml` | Hosting configurations |
 | `FleetMedicRuntime/` | Selected Runtime source; **partial scaffold** |
 | `infra/` | Limited CDK skeleton and least-privilege role policy |
