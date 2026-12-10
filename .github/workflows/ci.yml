@@ -146,6 +146,9 @@ jobs:
           node --check /tmp/sim.js
           node tests/web/simulation-flow.mjs
 
+      - name: Landing page commands are executable
+        run: node tests/web/copy-buttons.mjs
+
       - name: Simulation must not call the network
         run: |
           if grep -q "fetch(" simulation.html; then
