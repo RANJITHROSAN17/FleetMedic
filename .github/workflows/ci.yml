@@ -92,6 +92,11 @@ jobs:
           print("Windows launchers OK (CRLF, self-locating, run serve.py)")
           PY
 
+      - name: Every number the docs state matches the code
+        # The suite count, the guard limits and the links used to drift because
+        # nothing compared the prose to the implementation. This is that gate.
+        run: python scripts/check_docs.py
+
       - name: The checkout contains every file the docs promise
         # Catches a file that exists locally but was never committed, which is
         # how a documented command ends up missing from a download.

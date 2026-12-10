@@ -43,7 +43,7 @@ between them without dead air.
 | **1:05–1:20** | Switch to **AWS console** → CloudWatch | *"Here's the same invocation in CloudWatch, from the App Runner instance role."* Show a log line with the timestamp. This satisfies "internal accounts and environments". |
 | **1:20–1:55** | Browser: **Create proposal** → **Approve as demo approver** → **Execute simulation** | *"The model can't approve or execute anything. A separate persona must approve a hashed action, with integrity, expiry and precondition checks."* Then: *"Watch — if I try to approve my own proposal…"* click and show the **refusal**. |
 | **1:55–2:15** | Browser: **Check tenant B** → **View evidence receipt** | *"Tenant B is untouched — cross-tenant reads are refused. The receipt exports the whole chain with a SHA-256 checksum — a checksum, not a signature."* |
-| **2:15–2:35** | Terminal: `python scripts/verify_aws.py` | *"One command reproduces this against real AWS and writes a dated evidence file."* Show it completing and `REAL_AWS_EVIDENCE.md` opening. |
+| **2:15–2:35** | Terminal: `python scripts/verify_aws.py` | *"One command reproduces this against real AWS and writes a dated evidence file."* Show it completing and `REAL_AWS_EVIDENCE.md` opening. That file is **not committed** — `verify_aws.py` writes it into your working copy, so you must run the command once before you can show it. |
 | **2:35–2:50** | Close on limitations slide | *"To be clear: diagnosis is real, remediation is simulated, there's no production authentication, and no customer data is used. Safety lab: 80 of 80 adversarial scenarios pass. Repo and steps are linked below."* |
 
 **Do not** claim MTTR improvements, savings or ROI. No benchmark exists — saying

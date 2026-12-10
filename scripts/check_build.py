@@ -59,6 +59,7 @@ EXPECTED = [
     ("engine/bedrock_direct.py", "real Amazon Bedrock call"),
     ("web/index.html", "operator console"),
     ("scripts/check_aws_setup.py", "AWS setup checker (run-real --check)"),
+    ("scripts/check_docs.py", "docs-vs-code consistency checker"),
     ("scripts/verify_aws.py", "real-AWS evidence generator"),
     ("scripts/demo_vs_real.py", "demo vs real comparison"),
     ("scripts/benchmark.py", "measured results"),

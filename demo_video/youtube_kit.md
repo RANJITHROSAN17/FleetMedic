@@ -36,7 +36,7 @@ WHAT THE DEMO SHOWS
   no AWS account required
 
 REPRODUCE IT (no AWS account needed)
-  python -m unittest discover -s tests          # 14 tests
+  python -m unittest discover -s tests          # 102 tests
   python scripts/safety_lab.py --repetitions 10 # 8 scenarios × 10 runs
 
 Code: https://github.com/RANJITHROSAN17/FleetMedic
@@ -97,5 +97,5 @@ is synthesized. This does not restrict visibility.
 | Console screens | Recreation of `web/index.html`, driven by real API responses from `engine/api.py` |
 | Diagnosis text | Written to match the agent's system prompt in `FleetMedicRuntime/app/agent/main.py`; streaming call stubbed during recording |
 | 80/80 safety lab | `python scripts/safety_lab.py --repetitions 10` (real output) |
-| 14 tests | `python -m unittest discover -s tests` (real output) |
+| 102 tests | `python -m unittest discover -s tests` (real output) |
 | Receipt fields | `engine/receipt.py` (`export_receipt`, `verify_receipt`) |
