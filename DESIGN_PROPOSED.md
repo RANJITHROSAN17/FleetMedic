@@ -22,7 +22,7 @@ FleetMedic is a multi-tenant MSP incident control plane that correlates alerts, 
 
 ## 3. Trust zones and request flow
 
-See `FleetMedic_Architecture.mmd` and `FleetMedic_Architecture.txt`. Proposed zones:
+See `ARCHITECTURE_DIAGRAM.mmd`. Proposed zones:
 
 1. **Judge/operator browser:** calls the same-origin web API, with authenticated demo identities where appropriate. Public hosting does not imply anonymous access to credentials or cross-tenant data. Provide free judge testing access until 22 Jan 2027 and credentials if required.
 2. **MSP control plane:** identity provider, API/BFF, tenant authorization service, incident workflow, policy/approval service, execution broker, simulator, incident store and audit/telemetry. These services are the policy enforcement points—not the model.

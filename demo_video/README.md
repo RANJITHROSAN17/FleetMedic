@@ -20,16 +20,16 @@ FLEETMEDIC_DEMO_MODE=1 FLEETMEDIC_ALLOW_RESET=1 \
     .venv/bin/python -m uvicorn engine.api:app --port 8010 &
 
 # 2. drive it through every endpoint and save what came back
-python scripts/capture_demo.py --base http://127.0.0.1:8010 --out capture
+python scripts/capture_demo.py --base http://127.0.0.1:8010 --out demo_video/capture
 
 # 3. render frames from those files
-python scripts/render_demo_video.py --capture capture \
+python scripts/render_demo_video.py --capture demo_video/capture \
     --out demo_video/fleetmedic_demo.mp4 --srt demo_video/fleetmedic_demo.srt
 ```
 
 Every value on screen — the incident id, the 35% error rate, the 20 alerts, the
 proposal hash, the 403s, the receipt checksum, the 80/80 total — is read from
-`capture/*.json` at render time. `tests/test_demo_video.py` asserts this: it
+`demo_video/capture/*.json` at render time. `tests/test_demo_video.py` asserts this: it
 fails if an incident id, proposal id or SHA-256 digest appears literally in the
 renderer, and it re-checks each spoken claim against the captured run.
 
@@ -49,7 +49,7 @@ describing what should happen — the 403 was captured first.
   `/diagnose` returned, so `model_called: true` and the Bedrock source string
   would appear automatically.
 - The console layout mirrors `web/index.html` but is drawn, not filmed.
-- Every limitation on camera matches `README.md` and `SUBMISSION_READINESS.md`:
+- Every limitation on camera matches `README.md` and `SUBMISSION_CHECKLIST.md`:
   demo personas are not authentication, telemetry is synthetic, remediation is
   simulated, and the receipt checksum is integrity-only, not a signature. No
   MTTR, savings or ROI claim is made.

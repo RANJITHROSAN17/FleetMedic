@@ -13,7 +13,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CAPTURE = ROOT / "capture"
+CAPTURE = ROOT / "demo_video" / "capture"
 sys.path.insert(0, str(ROOT / "scripts"))
 
 # Pillow is a video-rendering dependency, not a runtime one: the demo, the

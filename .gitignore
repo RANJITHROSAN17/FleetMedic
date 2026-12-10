@@ -12,4 +12,4 @@ demo_video/*.mp4
 # Generated voiceover for the demo video. Re-rendering without these produces a
 # silent cut; the JSON captures beside them are committed because the tests
 # assert the video's claims against them.
-capture/*.mp3
+demo_video/capture/*.mp3

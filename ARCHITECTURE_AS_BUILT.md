@@ -2,8 +2,8 @@
 
 Verified against the code on `main`. Entities marked **proposed** are *not*
 implemented and must not be described as working. See
-[`FleetMedic_Phase2_HLD.md`](FleetMedic_Phase2_HLD.md) for the proposed
-production design and [`FleetMedic_Architecture.mmd`](FleetMedic_Architecture.mmd)
+[`DESIGN_PROPOSED.md`](DESIGN_PROPOSED.md) for the proposed
+production design and [`ARCHITECTURE_DIAGRAM.mmd`](ARCHITECTURE_DIAGRAM.mmd)
 for the aspirational diagram.
 
 ```mermaid
@@ -69,7 +69,7 @@ flowchart TB
 **Proposed, not implemented — do not claim these**
 
 - Authenticated identity (Cognito, SSO), server-side RBAC, real tenant isolation
-- DynamoDB-backed multi-tenant persistence (`FleetMedic_Hosted_Foundation/` is a
+- DynamoDB-backed multi-tenant persistence (`experimental/hosted_foundation/` is a
   non-deployable draft)
 - AgentCore Memory, Gateway, Identity — no runtime integration
 - AWS DevOps Agent, Security Agent, FinOps Agent — not integrated

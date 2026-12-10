@@ -63,6 +63,7 @@ EXPECTED = [
     ("scripts/capture_demo.py", "records the API responses the video renders"),
     ("scripts/render_demo_video.py", "renders the demo video from those captures"),
     ("requirements-video.txt", "video tooling for re-rendering the demo"),
+    ("demo_video/capture/incident.json", "captured run the video renders from"),
     ("scripts/verify_aws.py", "real-AWS evidence generator"),
     ("scripts/demo_vs_real.py", "demo vs real comparison"),
     ("scripts/benchmark.py", "measured results"),

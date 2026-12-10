@@ -66,7 +66,7 @@ HOW IT WAS RECORDED
 The visuals are rendered from API responses captured by running the app, not
 filmed in a browser: no browser exists in the build environment. Every number on
 screen — incident id, error rate, alert count, proposal hash, the 403s, the
-receipt checksum, the 80/80 total — is read from capture/*.json at render time.
+receipt checksum, the 80/80 total — is read from demo_video/capture/*.json at render time.
 
 AWS CREDENTIALS WERE NOT AVAILABLE for this recording, so the diagnosis came from
 the rule engine, and the video says so on screen and in the narration.
