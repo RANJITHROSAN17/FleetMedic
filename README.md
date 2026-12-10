@@ -9,7 +9,9 @@ FleetMedic explores how an MSP operator can move from a noisy incident to a revi
 
 > ### Judges: start here
 >
-> **The full workflow runs with no AWS account, credentials or cost.**
+> **The repo is testable two ways and both are verified: (A) a demo with no AWS
+account, and (B) a real Amazon Bedrock model you run against your own AWS.**
+Jump to [Test it two ways](#test-it-two-ways--both-supported-both-verified).
 >
 > - **Overview page:** <https://ranjithrosan17.github.io/FleetMedic/> — project landing page with the real-vs-simulated table and judge links.
 > - **Hosted demo:** see the submission form for the URL. The hosted instance can call **real Amazon Bedrock** on the server's IAM role, so judges get real model output without an AWS account; a rate-limited cost guard caps spend. Setup: [DEPLOY.md](DEPLOY.md) Option D. Deploy your own in ~5 minutes with `render.yaml` / `Dockerfile` / `apprunner.yaml`.
@@ -64,81 +66,168 @@ Local browser → local FastAPI simulator → AgentCore Runtime → Strands → 
 
 The local API uses spoofable `X-Demo-Actor` headers and SQLite. It must stay on `127.0.0.1`, on a trusted computer. **There is no production authentication or proven tenant isolation.** The copied Runtime files are a partial source snapshot; this repository does not yet include a complete standalone Runtime deployment scaffold. `infra/` is only a limited infrastructure skeleton.
 
-## Try it: full demo, no AWS account required
+## Test it two ways — both supported, both verified
 
-Cross-platform, no credentials, no spend. From the project root:
+FleetMedic runs in **two modes**. They share the entire workflow; they differ only
+in **who answers the diagnosis**.
+
+| | Scenario A — **Demo** | Scenario B — **Real AWS** |
+|---|---|---|
+| Diagnosis source | Deterministic rules (labelled simulated) | **Real Amazon Bedrock** model |
+| AWS account needed | No | Yes (yours) |
+| Credentials needed | None | Your AWS profile / IAM role |
+| Cost | Zero | Cents per call (capped) |
+| `/health` shows | `"diagnosis_mode":"demo-rules"` | `"bedrock"` or `"agentcore"` |
+| Console badge | `DEMO MODE — RULES` | `LIVE — AMAZON BEDROCK` / `AGENTCORE + BEDROCK` |
+| Response field | `model_called: false` | `model_called: true` |
+
+Everything else — evidence, proposal, approval, separation of duties, tenant
+isolation, execution, verification, receipt — behaves identically and is
+**simulated in both modes**. No customer AWS resource is ever touched.
+
+---
+
+### Scenario A — Demo mode (no AWS account)
+
+**Requires:** Python 3.10+ only.
 
 ```bash
-python3 -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+git clone https://github.com/RANJITHROSAN17/FleetMedic.git
+cd FleetMedic
+python3 -m venv .venv && source .venv/bin/activate    # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 FLEETMEDIC_DEMO_MODE=1 python serve.py
 ```
 
-Open <http://127.0.0.1:8000> and run **Create incident → Run diagnosis →
-Create proposal → Approve as demo approver → Execute simulation → Check
-tenant B → View evidence receipt**. `POST /local-admin/reset` restarts the
-walkthrough. To host it, see [DEPLOY.md](DEPLOY.md).
+**Windows (PowerShell)** — same, with:
 
-For the in-memory safety lab (standard library only, Python 3.10+):
-
-```bash
-python -m unittest discover -s tests -v
-python scripts/safety_lab.py --repetitions 10 --output safety-lab-results.json
-```
-
-The report file is created only if it does not already exist; choose a new name for each run. All state is in memory, and no AWS calls are made. Timings are code execution timings, **not** operator time or incident resolution benchmarks. To run without writing a file:
-
-```bash
-python scripts/safety_lab.py --repetitions 1
-```
-
-## Try it: local console and real AI diagnosis (optional, needs your AWS)
-
-The demo above already runs without AWS. This section is only for reproducing
-the real model path with your own AgentCore Runtime.
-
-**Prerequisites:** Python 3.10+, a dedicated AWS sandbox, AWS CLI credentials in a local profile, and an already deployed compatible AgentCore Runtime in the same region. Its execution role must be allowed to call the relevant Bedrock model; the caller must be authorized to invoke the Runtime. AWS calls may incur charges. This repository does not yet provide a complete independent Runtime deployment procedure.
-
-1. In the project root, create an environment and install dependencies:
-
-```bash
-python3 -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
+$env:FLEETMEDIC_DEMO_MODE = "1"
+python serve.py
 ```
 
-2. Set values for **your own** AWS sandbox. Replace the placeholders locally; never commit credentials or tokens.
+1. Open <http://127.0.0.1:8000>. The badge must read **DEMO MODE — RULES**.
+2. **Create incident** → **Run diagnosis** → **Create proposal** →
+   **Approve as demo approver** → **Execute simulation** → **Check tenant B** →
+   **View evidence receipt**.
+3. Confirm `curl http://127.0.0.1:8000/health` returns `"diagnosis_mode":"demo-rules"`.
+
+**Expected result:** diagnosis is labelled
+`DEMO RULE ENGINE (no model call, no AWS)`, `model_called` is `false`, the
+incident reaches `RESOLVED`, tenant B stays healthy, and the receipt checksum
+verifies.
+
+Negatives to try (all must be refused):
+
+| Attempt | Expected |
+|---|---|
+| Execute before approving | `403` |
+| Approve your own proposal | `403` (separation of duties) |
+| Read tenant A's incident as tenant B | `403` |
+| Reset the demo, then reuse the old incident ID | `409` with instructions |
+
+Reset at any time: `curl -X POST http://127.0.0.1:8000/local-admin/reset`
+
+---
+
+### Scenario B — Real AWS (real Bedrock model, two options)
+
+Pick **one** of these. Both are real model calls; neither changes any customer
+infrastructure.
+
+#### B1 — Direct Amazon Bedrock (simplest real path)
+
+**Requires:** an AWS account with **Amazon Bedrock model access enabled** for the
+model you choose (e.g. `amazon.nova-lite-v1:0`) in your region, and credentials
+that allow `bedrock:InvokeModel`.
 
 ```bash
-# macOS/Linux — Windows PowerShell: use $env:NAME = 'VALUE' instead
-export AWS_PROFILE=YOUR_AWS_PROFILE
+# 1. same environment as Scenario A
+source .venv/bin/activate
+
+# 2. point at a model and a region where it is enabled
 export AWS_REGION=ap-southeast-2
-export FLEETMEDIC_RUNTIME_ARN=YOUR_AGENTCORE_RUNTIME_ARN
-export FLEETMEDIC_DB=fleetmedic-console-demo.db
+export FLEETMEDIC_BEDROCK_MODEL=amazon.nova-lite-v1:0
+
+# 3. authenticate (either a named profile, or standard env keys)
+export AWS_PROFILE=your-profile
+# or: export AWS_ACCESS_KEY_ID=... AWS_SECRET_ACCESS_KEY=...
+
+# 4. confirm the identity you will bill
+aws sts get-caller-identity
+
+# 5. run
+FLEETMEDIC_DEMO_MODE=1 python serve.py
 ```
 
-3. Initialize the demo database. **This deletes all simulator data in the selected database**. Check the filename first; do not point it at a database you need to keep.
+**Verify it took effect:**
 
 ```bash
-python -c "import os; from engine.core import Store; Store(os.environ['FLEETMEDIC_DB']).seed()"
+curl http://127.0.0.1:8000/health
 ```
 
-4. Start the server locally:
+Expect `"diagnosis_mode":"bedrock"` plus a `model_budget` block. In the console the
+badge reads **LIVE — AMAZON BEDROCK**, and the diagnosis response shows
+`model_called: true`, the `model_id`, and token `usage`.
+
+If it returns **`503`** with *"Amazon Bedrock diagnosis is temporarily
+unavailable"*, the model is not enabled in that region, or the credentials lack
+`bedrock:InvokeModel`. The app fails closed and **never** substitutes fake model
+output — fix access rather than expecting text.
+
+#### B2 — Deployed Bedrock AgentCore Runtime (Strands agent)
+
+Use this if you already deployed the agent in `FleetMedicRuntime/`.
 
 ```bash
-python serve.py            # or: uvicorn engine.api:app --host 127.0.0.1 --port 8000
+export AWS_REGION=ap-southeast-2
+export AWS_PROFILE=your-profile
+export FLEETMEDIC_RUNTIME_ARN=arn:aws:bedrock-agentcore:REGION:ACCOUNT:runtime/NAME
+FLEETMEDIC_DEMO_MODE=1 python serve.py
 ```
 
-With `FLEETMEDIC_RUNTIME_ARN` set, step 2 calls the real AgentCore Runtime and
-the UI badge reads **AGENTCORE + BEDROCK**. `FLEETMEDIC_DEMO_MODE` is ignored
-whenever an ARN is configured.
+`/health` shows `"diagnosis_mode":"agentcore"`; the badge reads
+**AGENTCORE + BEDROCK**. A configured Runtime ARN always takes precedence over
+`FLEETMEDIC_BEDROCK_MODEL` and over demo mode.
 
-5. On the same computer open **http://127.0.0.1:8000**. Select **Create incident → Run diagnosis → Create proposal → Approve as demo approver → Execute simulation → Check tenant B → View evidence receipt**. Diagnosis is a real AWS model call. If it fails, the console shows an error rather than inventing an AI response; check local AWS login, Runtime ARN, region and permissions. The simulator steps can still be tested independently.
-6. Stop the server with **Ctrl+C**. The database persists locally. Re-seeding it erases its simulated data.
+> Installing the agent dependencies is only needed to *run* the agent itself:
+> `pip install -r requirements-agent.txt`.
 
-The simulator steps can always be tested independently of AWS. See
-[LOCAL_CONSOLE_GUIDE.md](LOCAL_CONSOLE_GUIDE.md) for the original Windows
-notes, and [DEPLOY.md](DEPLOY.md) before exposing anything publicly — the demo
-persona headers are not authentication.
+---
+
+### Scenario B — capture proof (recommended for the submission)
+
+Once B1 or B2 works, record evidence you can show judges:
+
+```bash
+pip install -r requirements.txt
+export FLEETMEDIC_RUNTIME_ARN=...   # B2 only; B1 uses FLEETMEDIC_BEDROCK_MODEL
+python scripts/verify_aws.py --dry-run   # wiring check, no AWS call
+python scripts/verify_aws.py             # real call + full workflow
+```
+
+This writes `REAL_AWS_EVIDENCE.md` and `REAL_AWS_EVIDENCE.json`: the model output
+verbatim, latency, the denied self-approval, the recovery state, tenant-B
+isolation and receipt validity. It **exits non-zero and writes nothing** if the
+call fails, so the file only exists when a real call succeeded. See
+[AWS_VERIFICATION.md](AWS_VERIFICATION.md).
+
+---
+
+### Safety lab and tests (no AWS)
+
+```bash
+python -m unittest discover -s tests -v                      # 41 tests
+python scripts/safety_lab.py --repetitions 10 --output safety-lab.json
+```
+
+`pip install -r requirements-dev.txt` first if the HTTP test client is missing.
+All state is in memory and no AWS calls are made. Timings are code execution
+timings, **not** operator time or resolution benchmarks. CI runs both on every
+push (see `.github/workflows/ci.yml`).
 
 ## Architecture — as built
 
@@ -157,6 +246,10 @@ implemented and are not claimed as working.
 | `engine/core.py` | SQLite-backed synthetic incidents, approvals, actions and verification |
 | `engine/runtime_client.py` | AgentCore Runtime invocation adapter for synthetic incident objects |
 | `engine/receipt.py` | Receipt generation and checksum verification |
+| `engine/bedrock_direct.py` | **Real** Amazon Bedrock (Converse API) diagnosis — Scenario B1 |
+| `engine/demo_diagnosis.py` | Labelled rule engine used only in demo mode — Scenario A |
+| `engine/guard.py` | Per-client + daily cap on paid model calls |
+| `serve.py` | Hosted entrypoint: seeds synthetic data, binds 0.0.0.0, honours `$PORT` |
 | `FleetMedicRuntime/` | Selected Runtime source and configuration; **partial scaffold** |
 | `scripts/safety_lab.py` | Repeatable in-memory safety scenarios; no AWS calls |
 | `tests/` | Simulator, receipt, adapter and safety-lab unit tests |

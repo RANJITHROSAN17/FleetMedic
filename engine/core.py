@@ -50,6 +50,14 @@ class Store:
         except BaseException:
             self.db.execute('ROLLBACK'); raise
 
+    def incident_exists(self, incident):
+        """True if the incident exists for ANY tenant.
+
+        Used only to distinguish 'you may not see this' (authorization) from
+        'this demo data was reset' (staleness). Never exposed as data.
+        """
+        return self.db.execute('SELECT 1 FROM incident WHERE id=? LIMIT 1',(incident,)).fetchone() is not None
+
     def get_incident(self, tenant, incident):
         row=self.db.execute('SELECT resource,state,started,completed,evidence FROM incident WHERE tenant=? AND id=?',(tenant,incident)).fetchone()
         if not row: raise Denied('Not found or not authorized')

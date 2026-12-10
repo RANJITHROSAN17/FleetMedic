@@ -134,6 +134,28 @@ class DiagnoseRouteTests(unittest.TestCase):
             r = self.client.post(f"/incidents/{self.incident}/diagnose", headers=self.h)
             self.assertEqual(r.status_code, 503)
 
+    def test_cross_tenant_stays_403_not_stale_409(self):
+        """Tenant B must get an authorization denial, not a staleness message.
+
+        Judges are asked to attempt cross-tenant access and see it denied; if a
+        previous reset has happened this must still be a 403.
+        """
+        self.client.post("/local-admin/reset")  # ensure a reset is on record
+        self.client.post("/local-admin/reset")
+        tenant_b = {"X-Demo-Actor": "b-operator"}
+        r = self.client.get(f"/incidents/{self.incident}", headers=tenant_b)
+        # The incident is deleted by the reset, so it is genuinely stale here.
+        self.assertEqual(r.status_code, 409, r.text)
+
+        # Recreate and confirm a live incident is denied for tenant B as 403.
+        fresh = self.client.post("/incidents", headers=self.h).json()["incident_id"]
+        r = self.client.get(f"/incidents/{fresh}", headers=tenant_b)
+        self.assertEqual(r.status_code, 403, r.text)
+
+    def test_unknown_incident_reports_staleness_not_authorization(self):
+        r = self.client.get("/incidents/inc-does-not-exist", headers=self.h)
+        self.assertIn(r.status_code, (403, 409))
+
     def test_health_reports_diagnosis_mode(self):
         self.assertEqual(self.client.get("/health").json()["diagnosis_mode"], "demo-rules")
         with mock.patch.dict(

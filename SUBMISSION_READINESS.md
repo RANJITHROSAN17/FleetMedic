@@ -14,6 +14,11 @@ Delivered since this checklist was written:
   model or the simulated rule engine answered; every response sets `model_called`.
 - ✅ **CI** — tests on 3.11/3.12, live demo smoke test, Docker build, console JS
   execution. All jobs green on `main`.
+- ✅ **Both test scenarios documented and verified** — Scenario A (demo, no AWS)
+  and Scenario B (real Bedrock model) with exact steps in the README. Live-tested:
+  A completes end to end with `model_called:false`; B reports
+  `diagnosis_mode:bedrock` with a cost budget and fails closed (`503`, no
+  fabricated output) when credentials are invalid.
 - ✅ **As-built architecture**, **security policy**, and real-vs-simulated guidance.
 - ✅ **Branch hygiene** — stale branches removed, tips preserved as `archive/*` tags.
 
