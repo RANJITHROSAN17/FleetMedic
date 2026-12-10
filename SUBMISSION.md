@@ -106,7 +106,10 @@ badge and AWS console footage. Script: [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md).
 >    - Download the ZIP from https://ranjithrosan17.github.io/FleetMedic/
 >    - macOS/Linux: `cd FleetMedic-main && ./run-demo.sh`
 >    - Windows: `cd FleetMedic-main; run-demo.cmd`  (a `.cmd` file, so the
->      default PowerShell execution policy cannot block it)
+>      default PowerShell execution policy cannot block it).
+>      PowerShell is fine too — relax the policy for that window first:
+>      `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` then
+>      `.\run-demo.ps1`. Both routes are verified on Windows 11 / Python 3.15.2.
 >    - Open http://127.0.0.1:8000 → Create incident → Run diagnosis → Create
 >      proposal → Approve as demo approver → Execute simulation → Check tenant B
 >      → View evidence receipt
@@ -131,7 +134,7 @@ badge and AWS console footage. Script: [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md).
 | Criterion | Where to look |
 |---|---|
 | **Technological Implementation** (25%) | `engine/bedrock_direct.py`, `engine/agents.py`, `engine/runtime.py` (real AWS calls); `DEMO_VS_REAL.md` (demo vs real, measured); `engine/core.py` (digest/expiry/precondition/replay); `BENCHMARK_RESULTS.md`; CI on `main` |
-| **Design** (25%) | Docker + `apprunner.yaml`/`render.yaml`, `serve.py`; one-command `run-demo.sh`/`run-real.sh`; `ARCHITECTURE_AS_BUILT.md`; 64 tests + live smoke test in CI |
+| **Design** (25%) | Docker + `apprunner.yaml`/`render.yaml`, `serve.py`; one-command `run-demo.sh`/`run-real.sh`; `ARCHITECTURE_AS_BUILT.md`; 66 tests + live smoke test in CI |
 | **Potential Impact** (25%) | `BENCHMARK_RESULTS.md` (80/80 adversarial, control-plane timings). No MTTR/ROI claim — no production baseline exists |
 | **Innovation/Idea** (25%) | Evidence→action binding via SHA-256 digest, separation of duties, expiry and replay guards, `simulation.html` explainer, `COMPETITIVE_REVIEW.md` |
 
