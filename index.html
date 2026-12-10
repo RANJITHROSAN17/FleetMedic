@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FleetMedic — evidence-backed incident response for MSPs</title>
-<meta name="description" content="FleetMedic: AI-assisted incident diagnosis with approval-controlled recovery and a verifiable receipt. AWS MSP AI Hackathon, Track 1.">
+<title>FleetMedic — run both scenarios (demo and real AWS)</title>
+<meta name="description" content="FleetMedic: AI-assisted incident diagnosis with approval-controlled recovery and a verifiable receipt. Download and run in demo mode (no AWS) or real Amazon Bedrock mode.">
 <style>
   :root{color-scheme:dark;--bg:#0b1018;--panel:#121a25;--line:#263547;--text:#ecf3fa;
-        --dim:#90a2b5;--mint:#7be1b9;--amber:#f2b36a}
+        --dim:#90a2b5;--mint:#7be1b9;--amber:#f2b36a;--red:#ff9b9b}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text);
        font:15px/1.65 system-ui,-apple-system,Segoe UI,sans-serif}
-  .shell{max-width:860px;margin:0 auto;padding:40px 24px 64px}
+  .shell{max-width:900px;margin:0 auto;padding:40px 24px 64px}
   header{display:flex;align-items:center;justify-content:space-between;
          gap:16px;padding-bottom:22px;border-bottom:1px solid var(--line)}
   .brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;letter-spacing:-.03em}
@@ -19,32 +19,46 @@
         color:#071915;border-radius:9px;font-size:16px}
   .tag{border:1px solid #385b52;border-radius:999px;color:var(--mint);
        font-size:11px;font-weight:700;letter-spacing:.06em;padding:6px 11px;white-space:nowrap}
-  h1{font-size:clamp(26px,5vw,40px);line-height:1.15;letter-spacing:-.04em;margin:32px 0 12px}
-  .lede{color:var(--dim);font-size:17px;max-width:60ch;margin:0 0 28px}
-  .note{border:1px solid #665335;background:#2a2117;color:#f6d5a1;
-        border-radius:10px;padding:14px 18px;font-size:14px;margin:0 0 32px}
-  .note b{color:#ffd9a6}
-  h2{font-size:16px;letter-spacing:.02em;margin:36px 0 12px}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 22px}
-  ul{margin:0;padding-left:20px;color:var(--dim)}
-  li{margin:7px 0}
-  li b{color:var(--text)}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:12px}
-  a.link{display:block;text-decoration:none;color:var(--text);background:var(--panel);
-         border:1px solid var(--line);border-radius:10px;padding:14px 16px;transition:border-color .15s}
-  a.link:hover{border-color:var(--mint)}
-  a.link span{display:block;color:var(--dim);font-size:13px;margin-top:3px}
-  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+  h1{font-size:clamp(26px,5vw,38px);line-height:1.15;letter-spacing:-.04em;margin:30px 0 12px}
+  .lede{color:var(--dim);font-size:17px;max-width:62ch;margin:0 0 26px}
+  .btns{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px}
+  a.btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;
+        background:var(--mint);color:#071915;font-weight:700;border-radius:9px;
+        padding:12px 18px;border:1px solid var(--mint)}
+  a.btn.ghost{background:transparent;color:var(--text);border-color:#42556a}
+  a.btn:hover{filter:brightness(1.08)}
+  h2{font-size:19px;letter-spacing:-.01em;margin:40px 0 6px}
+  .sub{color:var(--dim);font-size:14px;margin:0 0 14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+        padding:20px 22px;margin-bottom:14px}
+  .card.real{border-color:#3d5a6b}
+  .pill{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;
+        border-radius:999px;padding:4px 10px;margin-bottom:10px}
+  .pill.a{color:var(--mint);border:1px solid #385b52}
+  .pill.b{color:var(--amber);border:1px solid #665335}
+  pre{position:relative;background:#0b131e;border:1px solid var(--line);border-radius:9px;
+      padding:14px 16px;overflow:auto;font:13px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;
+      color:#bdd1e0;margin:10px 0}
+  pre .c{color:#6f8497}
+  button.copy{position:absolute;top:8px;right:8px;background:#1b2939;color:var(--dim);
+        border:1px solid #42556a;border-radius:6px;padding:4px 9px;font-size:11px;
+        cursor:pointer;font-weight:600}
+  button.copy:hover{border-color:var(--mint);color:var(--text)}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
   th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
   th{color:var(--dim);font-weight:600;font-size:12px;letter-spacing:.05em;text-transform:uppercase}
   code{background:#0b131e;border:1px solid var(--line);border-radius:5px;
-       padding:1px 5px;font:13px ui-monospace,SFMono-Regular,monospace}
-  .real{color:var(--mint);font-weight:650}
-  .sim{color:var(--amber);font-weight:650}
+       padding:1px 5px;font:12.5px ui-monospace,SFMono-Regular,monospace}
+  .real-t{color:var(--mint);font-weight:650}
+  .sim-t{color:var(--amber);font-weight:650}
+  .note{border:1px solid #665335;background:#2a2117;color:#f6d5a1;
+        border-radius:10px;padding:14px 18px;font-size:14px;margin:16px 0 0}
+  ul{margin:8px 0 0;padding-left:20px;color:var(--dim)}
+  li{margin:6px 0}
   footer{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);
          color:var(--dim);font-size:13px}
   footer a{color:var(--mint)}
-  @media(max-width:520px){.shell{padding:28px 16px 48px}.tag{display:none}}
+  @media(max-width:520px){.shell{padding:26px 15px 44px}.tag{display:none}}
 </style>
 </head>
 <body>
@@ -55,90 +69,189 @@
     <span class="tag">AWS MSP AI HACKATHON · TRACK 1</span>
   </header>
 
-  <h1>From signal to safe recovery — with the evidence trail intact.</h1>
+  <h1>Run it yourself — two scenarios, both included in the download.</h1>
   <p class="lede">
-    An MSP operator moves from a noisy incident to a reviewed recovery action while
-    preserving a verifiable decision record. AI advises; it never approves or executes.
+    FleetMedic turns a noisy incident into a reviewed recovery action while keeping
+    the evidence trail intact. Download the code and run either scenario. AI advises;
+    it never approves or executes.
   </p>
 
-  <p class="note">
-    <b>This page is the project's GitHub Pages landing page, not the interactive demo.</b>
-    The runnable operator console is a separate service. Its URL is in the hackathon
-    submission form; you can also run it yourself in about a minute — see
-    <em>Run it yourself</em> below.
-  </p>
+  <div class="btns">
+    <a class="btn" href="https://codeload.github.com/RANJITHROSAN17/FleetMedic/zip/refs/heads/main">
+      ⬇ Download source (ZIP, ~770 KB)</a>
+    <a class="btn ghost" href="https://github.com/RANJITHROSAN17/FleetMedic">View repository</a>
+  </div>
+  <p class="sub">Not a git user? The ZIP is everything — no build step, no accounts.</p>
 
-  <h2>What it does</h2>
+  <div class="note">
+    <b>Before you start:</b> these are two <em>separate</em> ways to run the same app.
+    Scenario A needs only Python. Scenario B additionally needs your own AWS account
+    and incurs a small cost (cents). Both are started from the same downloaded folder
+    by a single script.
+  </div>
+
+  <h2 id="scenario-a">Scenario A — Demo mode</h2>
+  <p class="sub">No AWS account, no credentials, no cost. The diagnosis step is a
+    <b>labelled deterministic rule engine</b>, not a model call.</p>
+
   <div class="card">
-    <ul>
-      <li><b>Diagnose on evidence.</b> A synthetic incident (faulty release, health
-          signal, 20 alerts) is analysed by a real Amazon Bedrock model, which cites
-          evidence IDs and states its uncertainty.</li>
-      <li><b>Control the action.</b> A deterministic, hashed rollback proposal must be
-          approved by a <em>different</em> persona, with integrity, expiry and
-          precondition checks before execution.</li>
-      <li><b>Prove the outcome.</b> An independent check verifies recovery, tenant B is
-          confirmed unaffected, and an exportable receipt records the whole chain with
-          a SHA-256 checksum.</li>
-      <li><b>Test the failures.</b> An AWS-free safety lab runs 8 adversarial scenarios
-          — no approval, self-approval, cross-tenant, expired approval, tampered
-          proposal, changed preconditions, replay.</li>
-    </ul>
+    <span class="pill a">NO AWS REQUIRED · PYTHON 3.10+</span>
+
+    <p style="margin:0;color:var(--dim)">After unzipping, run the script for your OS:</p>
+
+    <pre><button class="copy" data-copy="cd FleetMedic-main
+./run-demo.sh">Copy</button><span class="c"># macOS / Linux</span>
+cd FleetMedic-main
+./run-demo.sh</pre>
+
+    <pre><button class="copy" data-copy="cd FleetMedic-main
+.\run-demo.ps1">Copy</button><span class="c"># Windows PowerShell</span>
+cd FleetMedic-main
+.\run-demo.ps1
+
+<span class="c"># If PowerShell blocks the script, allow it for this window only:</span>
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass</pre>
+
+    <p style="margin:14px 0 0;color:var(--dim)">
+      The script creates a virtual environment, installs dependencies, seeds synthetic
+      tenants and opens the console at <code>http://127.0.0.1:8000</code>.
+    </p>
+    <p style="margin:10px 0 0;color:var(--dim)">
+      <b>Expect the badge to read</b> <code>DEMO MODE — RULES</code>, and the diagnosis
+      response to show <code>model_called: false</code>.
+    </p>
+  </div>
+
+  <h2 id="scenario-b">Scenario B — Real AWS</h2>
+  <p class="sub">A genuine Amazon Bedrock model diagnoses the incident. Same workflow,
+    real AI. This costs a small amount and needs model access in your account.</p>
+
+  <div class="card real">
+    <span class="pill b">YOUR AWS ACCOUNT · REAL MODEL CALL · SMALL COST</span>
+
+    <p style="margin:0;color:var(--dim)">After unzipping, set credentials and the model,
+    then run the script. It checks your identity and probes the model <em>before</em>
+    starting the server, so failures are explained rather than cryptic.</p>
+
+    <pre><button class="copy" data-copy="cd FleetMedic-main
+export AWS_PROFILE=your-profile
+export AWS_REGION=ap-southeast-2
+export FLEETMEDIC_BEDROCK_MODEL=amazon.nova-lite-v1:0
+./run-real.sh">Copy</button><span class="c"># macOS / Linux — direct Amazon Bedrock</span>
+cd FleetMedic-main
+
+export AWS_PROFILE=your-profile                <span class="c"># or AWS_ACCESS_KEY_ID / SECRET</span>
+export AWS_REGION=ap-southeast-2
+export FLEETMEDIC_BEDROCK_MODEL=amazon.nova-lite-v1:0
+
+./run-real.sh</pre>
+
+    <pre><button class="copy" data-copy="cd FleetMedic-main
+export AWS_PROFILE=your-profile
+export AWS_REGION=ap-southeast-2
+export FLEETMEDIC_RUNTIME_ARN=arn:aws:bedrock-agentcore:REGION:ACCOUNT:runtime/NAME
+./run-real.sh">Copy</button><span class="c"># Alternative: an already-deployed AgentCore Runtime</span>
+export FLEETMEDIC_RUNTIME_ARN=arn:aws:bedrock-agentcore:REGION:ACCOUNT:runtime/NAME
+./run-real.sh</pre>
+
+    <p style="margin:14px 0 0;color:var(--dim)">
+      <b>Expect the badge to read</b> <code>LIVE — AMAZON BEDROCK</code>, and
+      <code>curl -s http://127.0.0.1:8000/health</code> to return
+      <code>"diagnosis_mode":"bedrock"</code>.
+    </p>
+
+    <div class="note">
+      <b>Prerequisite:</b> enable model access in the Bedrock console
+      (Model access → request access for the model you choose) in the same region,
+      and use credentials allowed to call <code>bedrock:InvokeModel</code>.
+      If the script reports the model is unreachable, that is almost always the cause.
+      The app <b>fails closed</b> — it never substitutes fake model output.
+    </div>
+  </div>
+
+  <h2>Capture proof (optional, recommended for judging)</h2>
+  <div class="card">
+    <p style="margin:0;color:var(--dim)">Scenarios B can write a dated evidence file
+    showing the real model output, latency, the denied self-approval, tenant isolation
+    and receipt validity:</p>
+    <pre><button class="copy" data-copy="python scripts/verify_aws.py --dry-run
+python scripts/verify_aws.py">Copy</button><span class="c"># wiring check first (no AWS call), then the real thing</span>
+python scripts/verify_aws.py --dry-run
+python scripts/verify_aws.py</pre>
+    <p style="margin:10px 0 0;color:var(--dim)">Writes <code>REAL_AWS_EVIDENCE.md</code>.
+      It writes nothing if the call fails, so the file only exists for a real success.</p>
+  </div>
+
+  <h2>What both scenarios share</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>Step</th><th>What it demonstrates</th></tr></thead>
+      <tbody>
+        <tr><td>1. Create incident</td><td>Faulty release + 20 alerts on synthetic Tenant A</td></tr>
+        <tr><td>2. Run diagnosis</td><td>Advisory AI; cannot approve or execute (A = rules, B = real model)</td></tr>
+        <tr><td>3. Proposal → approve → execute</td><td>Hashed action, <b>separate approver</b>, integrity + expiry + precondition checks</td></tr>
+        <tr><td>4. Tenant B</td><td>Cross-tenant reads are refused</td></tr>
+        <tr><td>5. Receipt</td><td>Exportable evidence chain with a SHA-256 checksum</td></tr>
+      </tbody>
+    </table>
+    <p style="margin:14px 0 0;color:var(--dim)"><b>Try to break it:</b> press Execute
+      before approving, or approve your own proposal — both are refused.</p>
   </div>
 
   <h2>Real vs. simulated — stated plainly</h2>
   <div class="card">
     <table>
-      <thead><tr><th>Component</th><th>Status</th></tr></thead>
+      <thead><tr><th>Component</th><th>Scenario A</th><th>Scenario B</th></tr></thead>
       <tbody>
-        <tr><td>Amazon Bedrock / AgentCore diagnosis</td><td class="real">Real model call</td></tr>
-        <tr><td>Incident evidence and alerts</td><td class="sim">Synthetic</td></tr>
-        <tr><td>Rollback and verification</td><td class="sim">Simulated — no customer resource is touched</td></tr>
-        <tr><td>Approval and tenant separation</td><td class="sim">Enforced in code on demo personas, not real auth</td></tr>
-        <tr><td>Receipt SHA-256</td><td class="sim">Integrity checksum, not a signature</td></tr>
+        <tr><td>Diagnosis</td><td class="sim-t">Labelled rules</td><td class="real-t">Real Bedrock model</td></tr>
+        <tr><td>Evidence / alerts</td><td class="sim-t">Synthetic</td><td class="sim-t">Synthetic</td></tr>
+        <tr><td>Rollback &amp; verification</td><td class="sim-t">Simulated</td><td class="sim-t">Simulated</td></tr>
+        <tr><td>Approval / tenant checks</td><td class="sim-t">Code-enforced on demo personas</td><td class="sim-t">Code-enforced on demo personas</td></tr>
+        <tr><td>Receipt SHA-256</td><td class="sim-t">Integrity only</td><td class="sim-t">Integrity only</td></tr>
       </tbody>
     </table>
-    <p class="lede" style="font-size:14px;margin:14px 0 0">
-      When no AWS is configured, the diagnosis step falls back to clearly labelled
-      deterministic rules — never presented as model output. In every mode the API and
-      the console badge state which path answered.
+    <p style="margin:14px 0 0;color:var(--dim)">No customer AWS resource is ever read or
+      changed. There is no authenticated identity and no verified tenant isolation — the
+      demo persona header is not authentication. Documentation:
+      <a href="https://github.com/RANJITHROSAN17/FleetMedic/blob/main/README.md">README</a> ·
+      <a href="https://github.com/RANJITHROSAN17/FleetMedic/blob/main/AWS_VERIFICATION.md">AWS verification</a> ·
+      <a href="https://github.com/RANJITHROSAN17/FleetMedic/blob/main/SECURITY.md">Security</a>
     </p>
-  </div>
-
-  <h2>Run it yourself (no AWS account needed)</h2>
-  <div class="card">
-    <p style="margin:0 0 10px;color:var(--dim)">Requires Python 3.10+.</p>
-    <p style="margin:0;color:var(--dim)">
-      <code>pip install -r requirements.txt</code><br>
-      <code>FLEETMEDIC_DEMO_MODE=1 python serve.py</code><br>
-      then open <code>http://127.0.0.1:8000</code>
-    </p>
-  </div>
-
-  <h2>Judge links</h2>
-  <div class="grid">
-    <a class="link" href="https://github.com/RANJITHROSAN17/FleetMedic#readme">
-      README <span>Overview, quick start, source map</span></a>
-    <a class="link" href="https://github.com/RANJITHROSAN17/FleetMedic/blob/main/DEPLOY.md">
-      DEPLOY.md <span>Host it, incl. the real-model setup</span></a>
-    <a class="link" href="https://github.com/RANJITHROSAN17/FleetMedic/blob/main/AWS_VERIFICATION.md">
-      AWS verification <span>Real vs. simulated, and how to prove the AWS path</span></a>
-    <a class="link" href="https://github.com/RANJITHROSAN17/FleetMedic/blob/main/ARCHITECTURE_AS_BUILT.md">
-      Architecture <span>What actually runs; implemented vs. proposed</span></a>
-    <a class="link" href="https://github.com/RANJITHROSAN17/FleetMedic/blob/main/FleetMedic_Phase2_HLD.md">
-      High-level design <span>Proposed production design</span></a>
-    <a class="link" href="https://github.com/RANJITHROSAN17/FleetMedic/blob/main/SECURITY.md">
-      Security <span>Safety model and known limitations</span></a>
   </div>
 
   <footer>
     MIT licensed ·
     <a href="https://github.com/RANJITHROSAN17/FleetMedic">github.com/RANJITHROSAN17/FleetMedic</a><br>
-    Demonstration project. Synthetic data only. Not a production service: there is no
-    authenticated identity or verified tenant isolation, and no customer AWS resource
-    is read or written.
+    Demonstration project. Synthetic data only. Not a production service.
   </footer>
 
 </main>
+<script>
+// Copy-to-clipboard for each command block, with graceful fallback.
+document.querySelectorAll('button.copy').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var text = btn.getAttribute('data-copy');
+    var done = function () {
+      var old = btn.textContent;
+      btn.textContent = 'Copied ✓';
+      setTimeout(function () { btn.textContent = old; }, 1400);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else { fallback(); }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); }
+      catch (e) { btn.textContent = 'Select & copy manually'; }
+      document.body.removeChild(ta);
+    }
+  });
+});
+</script>
 </body>
 </html>
