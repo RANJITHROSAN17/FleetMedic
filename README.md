@@ -221,6 +221,7 @@ are **not implemented** and are not claimed as working.
 |---|---|
 | `web/index.html` | Operator console (single page, no framework) |
 | `simulation.html` | Browser explainer of the workflow; digest-parity tested |
+| `architecture.html` | Animated request flow: where Bedrock/AgentCore is called and what each stage contributes; flow tested in CI |
 | `engine/api.py` | FastAPI routes; demo persona headers are **not** authentication |
 | `engine/core.py` | Incident, proposal, approval, execution, verification state machine |
 | `engine/bedrock_direct.py` | Real Amazon Bedrock Converse diagnosis |

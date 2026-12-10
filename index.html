@@ -59,6 +59,48 @@
          color:var(--dim);font-size:13px}
   footer a{color:var(--mint)}
   @media(max-width:520px){.shell{padding:26px 15px 44px}.tag{display:none}}
+
+  /* ---------- nav ---------- */
+  nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  nav a{color:var(--dim);text-decoration:none;font-size:12.5px;border:1px solid var(--line);
+        border-radius:999px;padding:4px 10px;transition:color .18s,border-color .18s,transform .18s}
+  nav a:hover{color:var(--text);border-color:var(--mint);transform:translateY(-1px)}
+  nav a[aria-current]{color:#092318;background:var(--mint);border-color:var(--mint);font-weight:650}
+
+  /* ---------- motion ---------- */
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @keyframes flowline{0%{background-position:0 0}100%{background-position:44px 0}}
+  .reveal{animation:rise .55s cubic-bezier(.4,0,.2,1) both}
+  .reveal.d1{animation-delay:.06s}.reveal.d2{animation-delay:.12s}
+  .reveal.d3{animation-delay:.18s}.reveal.d4{animation-delay:.24s}
+
+  /* the three steps in the "how it works" strip animate in sequence */
+  .steps-anim{counter-reset:s}
+  .steps-anim > div{border-left:2px solid var(--line);padding-left:14px;position:relative}
+  .steps-anim > div::before{
+    content:"";position:absolute;left:-5px;top:6px;width:8px;height:8px;border-radius:50%;
+    background:var(--mint);opacity:0;animation:dot .5s ease-out both}
+  .steps-anim > div:nth-child(2)::before{animation-delay:.4s}
+  .steps-anim > div:nth-child(3)::before{animation-delay:.8s}
+  .steps-anim > div:nth-child(4)::before{animation-delay:1.2s}
+  @keyframes dot{0%{opacity:0;transform:scale(.2)}60%{opacity:1;transform:scale(1.5)}100%{opacity:1;transform:scale(1)}}
+
+  /* animated flow bar: shows a request moving browser -> Bedrock */
+  .flow{height:3px;border-radius:999px;margin:18px 0 6px;
+        background-image:linear-gradient(90deg,var(--mint) 0 11px,transparent 11px 22px);
+        background-size:22px 3px;animation:flowline 1.1s linear infinite}
+  .flow-labels{display:flex;justify-content:space-between;font-size:11px;
+               letter-spacing:.05em;text-transform:uppercase;color:var(--dim)}
+  .flow-labels b{color:var(--mint)}
+
+  /* buttons get a lift on hover */
+  a.btn{transition:transform .18s,filter .18s}
+  a.btn:hover{transform:translateY(-2px)}
+
+  @media(prefers-reduced-motion: reduce){
+    .reveal,.steps-anim > div::before,.flow{animation:none!important}
+    a.btn,nav a{transition:none}
+  }
 </style>
 </head>
 <body>
@@ -68,6 +110,13 @@
     <div class="brand"><span class="logo">✳</span>FleetMedic</div>
     <span class="tag">AWS MSP AI HACKATHON · TRACK 1</span>
   </header>
+
+  <nav>
+    <a href="./" aria-current="page">Overview &amp; test steps</a>
+    <a href="./simulation.html">Workflow simulation</a>
+    <a href="./architecture.html">AWS architecture flow</a>
+    <a href="https://github.com/RANJITHROSAN17/FleetMedic">Repository</a>
+  </nav>
 
   <h1>Evidence-backed incident response for MSPs</h1>
   <p class="lede">
@@ -95,6 +144,42 @@
         <div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:4px">Built on</div>
         <div style="color:var(--text);font-size:14px">Amazon Bedrock (Nova, Converse API), and Amazon Bedrock
           <b>AgentCore Runtime</b> with <b>Strands Agents</b>. Both are called at runtime.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="reveal d1">
+    <div class="flow" aria-hidden="true"></div>
+    <div class="flow-labels">
+      <span>Browser</span><span>FastAPI + cost guard</span>
+      <span><b>Amazon Bedrock</b></span><span>Deterministic controls</span><span>Receipt</span>
+    </div>
+  </div>
+
+  <div class="card reveal d2" style="margin-top:18px">
+    <div style="margin-bottom:14px">
+      <b style="color:var(--text)">Where the AWS AI is used.</b>
+      <span style="color:var(--dim)">The diagnosis step calls <b style="color:var(--mint)">Amazon Bedrock</b>
+      (Nova via the Converse API) or an <b style="color:var(--mint)">AgentCore Runtime</b> running a Strands
+      agent. It turns raw evidence into a cited, uncertainty-aware explanation — and stays advisory.</span>
+      <a href="./architecture.html" style="color:var(--mint);white-space:nowrap">Follow one request →</a>
+    </div>
+    <div class="steps-anim" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px">
+      <div>
+        <div style="font-weight:650;margin-bottom:3px">1 · Evidence in</div>
+        <div style="color:var(--dim);font-size:13px">22 synthetic evidence items: a faulty deployment, a health signal, 20 alerts.</div>
+      </div>
+      <div>
+        <div style="font-weight:650;margin-bottom:3px">2 · AI reasons</div>
+        <div style="color:var(--dim);font-size:13px">Bedrock cites evidence IDs and states uncertainty. It cannot approve or execute.</div>
+      </div>
+      <div>
+        <div style="font-weight:650;margin-bottom:3px">3 · Controls decide</div>
+        <div style="color:var(--dim);font-size:13px">Hashed action, separate approver, expiry, replay and precondition checks.</div>
+      </div>
+      <div>
+        <div style="font-weight:650;margin-bottom:3px">4 · Outcome proven</div>
+        <div style="color:var(--dim);font-size:13px">Independent verification, then a receipt you can hand a customer.</div>
       </div>
     </div>
   </div>
