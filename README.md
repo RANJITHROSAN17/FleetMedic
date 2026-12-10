@@ -13,7 +13,9 @@ FleetMedic explores how an MSP operator can move from a noisy incident to a revi
 account, and (B) a real Amazon Bedrock model you run against your own AWS.**
 Jump to [Test it two ways](#test-it-two-ways--both-supported-both-verified).
 >
-> - **Overview page:** <https://ranjithrosan17.github.io/FleetMedic/> — project landing page with the real-vs-simulated table and judge links.
+> - **Download & run hub:** <https://ranjithrosan17.github.io/FleetMedic/> — both scenarios, copy-paste commands, one-click ZIP download.
+> - **One command per scenario:** `./run-demo.sh` (or `run-demo.ps1` on Windows) for the AWS-free demo;
+>   `./run-real.sh` for a real Amazon Bedrock model. Both are in the repo root.
 > - **Hosted demo:** see the submission form for the URL. The hosted instance can call **real Amazon Bedrock** on the server's IAM role, so judges get real model output without an AWS account; a rate-limited cost guard caps spend. Setup: [DEPLOY.md](DEPLOY.md) Option D. Deploy your own in ~5 minutes with `render.yaml` / `Dockerfile` / `apprunner.yaml`.
 > - **Run locally (any OS):**
 >   ```bash
@@ -250,6 +252,9 @@ implemented and are not claimed as working.
 | `engine/demo_diagnosis.py` | Labelled rule engine used only in demo mode — Scenario A |
 | `engine/guard.py` | Per-client + daily cap on paid model calls |
 | `serve.py` | Hosted entrypoint: seeds synthetic data, binds 0.0.0.0, honours `$PORT` |
+| `run-demo.sh` / `run-demo.ps1` | One-command Scenario A bootstrap (no AWS) |
+| `run-real.sh` | One-command Scenario B bootstrap, with AWS preflight checks |
+| `scripts/verify_aws.py` | Real call + writes `REAL_AWS_EVIDENCE.md` |
 | `FleetMedicRuntime/` | Selected Runtime source and configuration; **partial scaffold** |
 | `scripts/safety_lab.py` | Repeatable in-memory safety scenarios; no AWS calls |
 | `tests/` | Simulator, receipt, adapter and safety-lab unit tests |
