@@ -1,16 +1,23 @@
 # Deploying the FleetMedic judge demo
 
-This directory contains everything needed to put a **working, judge-accessible
-build** online. It runs with **no AWS account, no credentials and no secrets**.
+Everything needed to put a **working, judge-accessible build** online.
 
-> The demo is a simulation. It uses synthetic tenants, a labelled rule-based
-> "diagnosis" (clearly marked as *not* a model call), and never touches real
-> customer infrastructure. When you supply a real AgentCore Runtime ARN, the
-> app automatically switches to the real AgentCore + Strands + Bedrock path.
+There are two levels, and they differ only in whether a **real model** answers:
+
+| Mode | Judges need AWS? | Diagnosis | Badge |
+|---|---|---|---|
+| Fastest (Option A) | No | Labelled rule engine, **not** a model call | `DEMO MODE — RULES` |
+| **Real model (Option D)** | **No** | **Real Amazon Bedrock / AgentCore output** | `LIVE — AMAZON BEDROCK` |
+
+Use **Option D** if you want judges to test the real thing: the server holds the
+IAM permission, judges just get a URL, and a cost guard caps spend.
+
+The recovery workflow stays explicitly simulated in both modes, and no customer
+AWS resource is ever modified. Diagnosis is always advisory.
 
 ---
 
-## Option A — Render (recommended, free tier, ~5 minutes)
+## Option A — Render free tier (fastest; demo rule engine only)
 
 1. Sign in at <https://render.com> and connect your GitHub account.
 2. **New +** → **Blueprint** → choose `RANJITHROSAN17/FleetMedic`.
@@ -21,6 +28,62 @@ build** online. It runs with **no AWS account, no credentials and no secrets**.
 
 Free instances sleep after inactivity, so the **first load may take ~50s**.
 Put that note in your submission form so judges don't think it is broken.
+
+## Option D — REAL model, judges need no AWS account (recommended)
+
+This is the setup that lets a judge click a URL and get **real Amazon Bedrock
+output**, while the bill stays yours and capped.
+
+The trick: the server calls Bedrock using an **IAM role**, never a stored key.
+Judges never see or need credentials.
+
+### D1 — AWS App Runner (builds from this repo, IAM role, HTTPS URL)
+
+1. Create the instance role and attach [`infra/instance-role-policy.json`](infra/instance-role-policy.json)
+   (replace `ACCOUNT_ID` / `REGION`). That policy allows *only* invoking your one
+   diagnosis Runtime or the one Bedrock model — no S3, no EC2, no IAM writes.
+2. App Runner → **Create service** → Source: GitHub → this repo, branch `main`.
+3. Configuration source: **Use a configuration file** → [`apprunner.yaml`](apprunner.yaml).
+4. Security → **Instance role**: the role from step 1.
+5. In `apprunner.yaml`, uncomment **one** of:
+   - `FLEETMEDIC_BEDROCK_MODEL` → calls Bedrock Converse directly, **or**
+   - `FLEETMEDIC_RUNTIME_ARN` → calls your deployed AgentCore Runtime (Strands).
+6. Deploy, then confirm `https://<service>/health` shows
+   `"diagnosis_mode":"bedrock"` (or `"agentcore"`).
+
+### D2 — Any Docker host with credentials (Render paid, Fly, ECS, Cloud Run)
+
+Use the `Dockerfile`. Set `FLEETMEDIC_BEDROCK_MODEL` + `AWS_REGION` and supply
+credentials as **platform secrets** (cloud IAM role, or instance profile — avoid
+long-lived keys if the platform offers roles). Uncomment the mode-2 block in
+[`render.yaml`](render.yaml) if you stay on Render.
+
+> **Render's free tier cannot do this** — free instances have no IAM role, so the
+> server can't call Bedrock. Free tier = demo rule engine only.
+
+### What judges see
+
+- Badge reads **LIVE — AMAZON BEDROCK** and `/health` reports the mode.
+- Each diagnosis shows a `_VERIFIED` marker with the model ID and token counts.
+- Rate limit: `FLEETMEDIC_MAX_MODEL_CALLS_PER_CLIENT` per window (default 5/hour)
+  and `FLEETMEDIC_MAX_MODEL_CALLS_PER_DAY` globally (default 300). Exhausted
+  calls return HTTP 429 with a readable message — it does not fail silently.
+
+### Cost maths (do this before you publish)
+
+With `amazon.nova-lite-v1:0`, 300 calls/day at ~400 output tokens is on the order
+of **cents per day**. Set `FLEETMEDIC_MAX_MODEL_CALLS_PER_DAY` to a number whose
+worst case you are happy to pay, and put an AWS Budget *alert* on the account.
+Reports in your submission should use the real numbers you observe, not a guess.
+
+### Honest limitation
+
+The guard is **in-process**: a per-client rolling window plus a global daily
+ceiling. On a single instance that is a real cap. It is not a distributed rate
+limiter and does not survive horizontal scaling. The server also cannot verify
+who is calling: `X-Demo-Actor` is not authentication. Publish only synthetic data.
+
+---
 
 ## Option B — Any Docker host (Fly.io, Railway, Cloud Run, ECS…)
 

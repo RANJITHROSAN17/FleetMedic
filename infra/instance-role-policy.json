@@ -1,0 +1,42 @@
+{
+  "_comment": "Least-privilege policy for the App Runner (or ECS/Lambda) instance role. Allows exactly two things: invoke ONE AgentCore Runtime, or converse with the specific Bedrock model. Replace ACCOUNT_ID, REGION and the model/runtime identifiers. Nothing here can read customer data, write to S3, or remediate infrastructure.",
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "InvokeOnlyTheFleetMedicDiagnosisRuntime",
+      "Effect": "Allow",
+      "Action": [
+        "bedrock-agentcore:InvokeAgentRuntime"
+      ],
+      "Resource": [
+        "arn:aws:bedrock-agentcore:REGION:ACCOUNT_ID:runtime/FleetMedic-*",
+        "arn:aws:bedrock-agentcore:REGION:ACCOUNT_ID:runtime/FleetMedic-*/runtime-endpoint/*"
+      ]
+    },
+    {
+      "Sid": "ConverseWithOnlyTheDiagnosisModel",
+      "Effect": "Allow",
+      "Action": [
+        "bedrock:InvokeModel",
+        "bedrock:InvokeModelWithResponseStream"
+      ],
+      "Resource": [
+        "arn:aws:bedrock:REGION::foundation-model/amazon.nova-lite-v1:0"
+      ]
+    },
+    {
+      "Sid": "DenyEverythingElseThatCouldCostOrLeak",
+      "Effect": "Deny",
+      "Action": [
+        "bedrock:CreateModelCustomizationJob",
+        "bedrock:CreateProvisionedModelThroughput",
+        "bedrock:InvokeModelWithResponseStreamWithGuardrail",
+        "s3:*",
+        "ec2:*",
+        "iam:*",
+        "organizations:*"
+      ],
+      "Resource": "*"
+    }
+  ]
+}

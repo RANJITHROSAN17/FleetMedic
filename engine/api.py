@@ -1,15 +1,17 @@
 """FleetMedic API. X-Demo-Actor is NOT authentication: run the public demo in
 FLEETMEDIC_DEMO_MODE with synthetic data only. See DEPLOY.md."""
 import os, threading
-from fastapi import FastAPI, Header, HTTPException
+from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.responses import FileResponse
 from pathlib import Path
 from engine.core import Store, Denied
 from engine.demo_diagnosis import demo_mode_enabled
+from engine.guard import ModelCallGuard, client_key
 
 app=FastAPI(title='FleetMedic simulator API')
 store=Store(os.getenv('FLEETMEDIC_DB','fleetmedic.db'))
 lock=threading.RLock()
+model_guard=ModelCallGuard()
 # Fixed test personas only, NOT a security boundary for public deployment.
 PERSONAS={'a-operator':('tenant-a','operator'),'a-approver':('tenant-a','approver'),'b-operator':('tenant-b','operator')}
 def actor(value):
@@ -21,12 +23,20 @@ def invoke(f):
     except Denied as e: raise HTTPException(403,str(e)) from e
 @app.get('/')
 def home(): return FileResponse(Path(__file__).resolve().parent.parent / 'web' / 'index.html')
+def diagnosis_mode():
+    if os.getenv('FLEETMEDIC_RUNTIME_ARN'): return 'agentcore'
+    from engine.bedrock_direct import direct_enabled
+    if direct_enabled(): return 'bedrock'
+    return 'demo-rules' if demo_mode_enabled() else 'unconfigured'
+
+
 @app.get('/health')
 def health():
-    arn=os.getenv('FLEETMEDIC_RUNTIME_ARN')
-    mode='agentcore' if arn else ('demo-rules' if demo_mode_enabled() else 'unconfigured')
-    return {'status':'ok','mode':'SIMULATED','diagnosis_mode':mode,
-            'security':'DEMO — synthetic data only; demo personas are not authenticated'}
+    body={'status':'ok','mode':'SIMULATED','diagnosis_mode':diagnosis_mode(),
+          'security':'DEMO — synthetic data only; demo personas are not authenticated'}
+    if diagnosis_mode() in ('agentcore','bedrock'):
+        body['model_budget']=model_guard.stats()
+    return body
 @app.post('/local-admin/reset')
 def reset():
     if os.getenv('FLEETMEDIC_ALLOW_RESET')!='1': raise HTTPException(403,'Reset disabled')
@@ -40,22 +50,39 @@ def trigger(x_demo_actor:str=Header()):
 def incident(incident:str,x_demo_actor:str=Header()):
     tenant,_=actor(x_demo_actor); return invoke(lambda:store.get_incident(tenant,incident))
 @app.post('/incidents/{incident}/diagnose')
-def diagnose(incident:str,x_demo_actor:str=Header()):
+def diagnose(incident:str,request:Request,x_demo_actor:str=Header()):
     tenant,_=actor(x_demo_actor)
     obj=invoke(lambda:store.get_incident(tenant,incident))
     from engine.runtime_client import diagnose_runtime, RuntimeErrorSafe
-    arn=os.getenv('FLEETMEDIC_RUNTIME_ARN')
-    # A configured Runtime always wins; demo mode is only an explicit fallback.
-    if not arn and demo_mode_enabled():
+    mode=diagnosis_mode()
+
+    # Real paths cost money and are public, so they are rate limited per client.
+    if mode in ('agentcore','bedrock'):
+        allowed,reason=model_guard.check(client_key(request))
+        if not allowed:
+            raise HTTPException(429,reason)
+
+    if mode=='agentcore':
+        try:
+            return diagnose_runtime(obj,os.getenv('FLEETMEDIC_RUNTIME_ARN'),os.getenv('AWS_REGION','ap-southeast-2'))
+        except RuntimeErrorSafe as e:
+            raise HTTPException(503,str(e)) from e
+
+    if mode=='bedrock':
+        from engine.bedrock_direct import diagnose_bedrock
+        try:
+            return diagnose_bedrock(obj)
+        except RuntimeErrorSafe as e:
+            raise HTTPException(503,str(e)) from e
+
+    if demo_mode_enabled():
         from engine.demo_diagnosis import demo_diagnosis
         try:
             return demo_diagnosis(obj)
         except RuntimeErrorSafe as e:
             raise HTTPException(400,str(e)) from e
-    try:
-        return diagnose_runtime(obj,arn,os.getenv('AWS_REGION','ap-southeast-2'))
-    except RuntimeErrorSafe as e:
-        raise HTTPException(503,str(e)) from e
+
+    raise HTTPException(503,'No diagnosis path configured: set FLEETMEDIC_RUNTIME_ARN, FLEETMEDIC_BEDROCK_MODEL or FLEETMEDIC_DEMO_MODE')
 @app.post('/incidents/{incident}/proposal')
 def proposal(incident:str,x_demo_actor:str=Header()):
     tenant,role=actor(x_demo_actor)
