@@ -8,3 +8,8 @@ cdk.out/
 # Hackathon demo video media (large binaries): keep out of the repo.
 # The upload kit, captions and thumbnail are committed; the MP4 lives in Google Drive.
 demo_video/*.mp4
+
+# Generated voiceover for the demo video. Re-rendering without these produces a
+# silent cut; the JSON captures beside them are committed because the tests
+# assert the video's claims against them.
+capture/*.mp3

@@ -1,0 +1,121 @@
+{
+ "id": "inc-2696248e442c",
+ "resource": "checkout",
+ "state": "INVESTIGATING",
+ "started": 1796889965.2887661,
+ "completed": null,
+ "evidence": [
+  {
+   "id": "deploy-1",
+   "type": "deployment",
+   "revision": "bad",
+   "previous": "stable"
+  },
+  {
+   "id": "health-1",
+   "type": "health",
+   "error_rate": 0.35
+  },
+  {
+   "id": "alert-01",
+   "type": "alert",
+   "resource": "checkout"
+  },
+  {
+   "id": "alert-02",
+   "type": "alert",
+   "resource": "checkout"
+  },
+  {
+   "id": "alert-03",
+   "type": "alert",
+   "resource": "checkout"
+  },
+  {
+   "id": "alert-04",
+   "type": "alert",
+   "resource": "checkout"
+  },
+  {
+   "id": "alert-05",
+   "type": "alert",
+   "resource": "checkout"
+  },
+  {
+   "id": "alert-06",
+   "type": "alert",
+   "resource": "checkout"
+  },
+  {
+   "id": "alert-07",
+   "type": "alert",
+   "resource": "checkout"
+  },
+  {
+   "id": "alert-08",
+   "type": "alert",
+   "resource": "checkout"
+  },
+  {
+   "id": "alert-09",
+   "type": "alert",
+   "resource": "checkout"
+  },
+  {
+   "id": "alert-10",
+   "type": "alert",
+   "resource": "checkout"
+  },
+  {
+   "id": "alert-11",
+   "type": "alert",
+   "resource": "checkout"
+  },
+  {
+   "id": "alert-12",
+   "type": "alert",
+   "resource": "checkout"
+  },
+  {
+   "id": "alert-13",
+   "type": "alert",
+   "resource": "checkout"
+  },
+  {
+   "id": "alert-14",
+   "type": "alert",
+   "resource": "checkout"
+  },
+  {
+   "id": "alert-15",
+   "type": "alert",
+   "resource": "checkout"
+  },
+  {
+   "id": "alert-16",
+   "type": "alert",
+   "resource": "checkout"
+  },
+  {
+   "id": "alert-17",
+   "type": "alert",
+   "resource": "checkout"
+  },
+  {
+   "id": "alert-18",
+   "type": "alert",
+   "resource": "checkout"
+  },
+  {
+   "id": "alert-19",
+   "type": "alert",
+   "resource": "checkout"
+  },
+  {
+   "id": "alert-20",
+   "type": "alert",
+   "resource": "checkout"
+  }
+ ],
+ "simulated": true
+}

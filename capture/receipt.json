@@ -1,0 +1,196 @@
+{
+ "body": {
+  "format": "fleetmedic-simulation-receipt-v1",
+  "tenant": "tenant-a",
+  "incident": {
+   "id": "inc-2696248e442c",
+   "resource": "checkout",
+   "state": "RESOLVED",
+   "started": 1796889965.2887661,
+   "completed": 1796889965.3062594,
+   "evidence": [
+    {
+     "id": "deploy-1",
+     "type": "deployment",
+     "revision": "bad",
+     "previous": "stable"
+    },
+    {
+     "id": "health-1",
+     "type": "health",
+     "error_rate": 0.35
+    },
+    {
+     "id": "alert-01",
+     "type": "alert",
+     "resource": "checkout"
+    },
+    {
+     "id": "alert-02",
+     "type": "alert",
+     "resource": "checkout"
+    },
+    {
+     "id": "alert-03",
+     "type": "alert",
+     "resource": "checkout"
+    },
+    {
+     "id": "alert-04",
+     "type": "alert",
+     "resource": "checkout"
+    },
+    {
+     "id": "alert-05",
+     "type": "alert",
+     "resource": "checkout"
+    },
+    {
+     "id": "alert-06",
+     "type": "alert",
+     "resource": "checkout"
+    },
+    {
+     "id": "alert-07",
+     "type": "alert",
+     "resource": "checkout"
+    },
+    {
+     "id": "alert-08",
+     "type": "alert",
+     "resource": "checkout"
+    },
+    {
+     "id": "alert-09",
+     "type": "alert",
+     "resource": "checkout"
+    },
+    {
+     "id": "alert-10",
+     "type": "alert",
+     "resource": "checkout"
+    },
+    {
+     "id": "alert-11",
+     "type": "alert",
+     "resource": "checkout"
+    },
+    {
+     "id": "alert-12",
+     "type": "alert",
+     "resource": "checkout"
+    },
+    {
+     "id": "alert-13",
+     "type": "alert",
+     "resource": "checkout"
+    },
+    {
+     "id": "alert-14",
+     "type": "alert",
+     "resource": "checkout"
+    },
+    {
+     "id": "alert-15",
+     "type": "alert",
+     "resource": "checkout"
+    },
+    {
+     "id": "alert-16",
+     "type": "alert",
+     "resource": "checkout"
+    },
+    {
+     "id": "alert-17",
+     "type": "alert",
+     "resource": "checkout"
+    },
+    {
+     "id": "alert-18",
+     "type": "alert",
+     "resource": "checkout"
+    },
+    {
+     "id": "alert-19",
+     "type": "alert",
+     "resource": "checkout"
+    },
+    {
+     "id": "alert-20",
+     "type": "alert",
+     "resource": "checkout"
+    }
+   ],
+   "simulated": true
+  },
+  "proposals": [
+   {
+    "id": "prop-693931add44b",
+    "resource": "checkout",
+    "action": "sim.rollback-release.v1",
+    "target": "stable",
+    "digest": "42489ede6c0a9cc2e9bf6dd42f802c22833d9ea7e46894e8d69cbdae6e52dd2c",
+    "status": "RESOLVED"
+   }
+  ],
+  "approvals": [
+   {
+    "proposal_id": "prop-693931add44b",
+    "approver": "a-approver",
+    "expires": 1796890265.301725,
+    "used": true
+   }
+  ],
+  "events": [
+   {
+    "timestamp": 1796889965.288934,
+    "event": "incident_created",
+    "detail": {
+     "incident": "inc-2696248e442c",
+     "alerts": 20,
+     "correlation": "same tenant/resource and seed time"
+    }
+   },
+   {
+    "timestamp": 1796889965.297165,
+    "event": "proposal_created",
+    "detail": {
+     "proposal": "prop-693931add44b",
+     "digest": "42489ede6c0a9cc2e9bf6dd42f802c22833d9ea7e46894e8d69cbdae6e52dd2c"
+    }
+   },
+   {
+    "timestamp": 1796889965.301878,
+    "event": "approved",
+    "detail": {
+     "proposal": "prop-693931add44b",
+     "actor": "a-approver"
+    }
+   },
+   {
+    "timestamp": 1796889965.3047886,
+    "event": "simulated_rollback",
+    "detail": {
+     "proposal": "prop-693931add44b",
+     "resource": "checkout"
+    }
+   },
+   {
+    "timestamp": 1796889965.3063457,
+    "event": "verification",
+    "detail": {
+     "incident": "inc-2696248e442c",
+     "proposal": "prop-693931add44b",
+     "passed": true,
+     "simulated": true
+    }
+   }
+  ],
+  "limitations": [
+   "synthetic data",
+   "demo actors are not authenticated",
+   "checksum is not a digital signature"
+  ]
+ },
+ "sha256": "6cf9b3a3ad3d18cb47e98c8bf29ae12d5290c0ee468cd9f6c7701af5a67a2ee4"
+}

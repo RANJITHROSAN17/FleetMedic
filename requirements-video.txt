@@ -1,0 +1,12 @@
+# Dependencies for regenerating the demo video. Deliberately separate from
+# requirements.txt: serving the demo must stay small, and nothing here is
+# needed to run FleetMedic, only to re-render demo_video/fleetmedic_demo.mp4.
+#
+#   pip install -r requirements-video.txt
+#   python scripts/capture_demo.py --out capture
+#   python scripts/render_demo_video.py --capture capture
+#
+# Pillow draws the frames; imageio-ffmpeg supplies the ffmpeg binary, so no
+# system-level ffmpeg install is required.
+Pillow>=10,<14
+imageio-ffmpeg>=0.4,<1
