@@ -1,6 +1,32 @@
 # FleetMedic: submission readiness and implementation plan
 
-**Status: development preview, not submission-ready.** The existing local simulator and persona-header API are unsafe to expose publicly. A proposed architecture or a passed simulation is not a production security validation.
+**Status: submission-ready for judging as an interactive demo; not production-ready.**
+
+Delivered since this checklist was written:
+
+- ✅ **Open source license** — MIT, detected by GitHub and shown in the About section.
+- ✅ **Judge-accessible build** — `Dockerfile`, `render.yaml`, `apprunner.yaml`,
+  and a cross-platform `python serve.py`. Runs with no AWS account.
+- ✅ **Real AWS AI path reachable by judges** — the server calls Amazon Bedrock
+  (Converse) or an AgentCore Runtime using an IAM role, so judges need no
+  credentials. Cost capped per client and per day.
+- ✅ **Honest labelling** — `/health` and the console badge state whether a real
+  model or the simulated rule engine answered; every response sets `model_called`.
+- ✅ **CI** — tests on 3.11/3.12, live demo smoke test, Docker build, console JS
+  execution. All jobs green on `main`.
+- ✅ **As-built architecture**, **security policy**, and real-vs-simulated guidance.
+- ✅ **Branch hygiene** — stale branches removed, tips preserved as `archive/*` tags.
+
+Still outstanding (owner actions or genuinely unimplemented):
+
+- Hosted URL live and pasted into the submission form.
+- Real-AWS evidence captured: `python scripts/verify_aws.py` → commit `REAL_AWS_EVIDENCE.md`.
+- Video re-recorded with the live model visible (see `demo_video/README.md`).
+- Authenticated identity, server-side RBAC and verified tenant isolation — **not
+  implemented**; the demo uses client-controlled persona headers on synthetic data only.
+- Measured impact / MTTR baseline — no benchmark has been run.
+
+The limitations below remain accurate and must stay in the submission.
 
 ## Demonstrated
 - Track 1 concept: evidence-backed MSP incident response with approval-controlled simulated rollback.
