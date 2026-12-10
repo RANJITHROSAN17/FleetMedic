@@ -16,7 +16,25 @@ ROOT = Path(__file__).resolve().parent.parent
 CAPTURE = ROOT / "capture"
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import render_demo_video as render  # noqa: E402
+# Pillow is a video-rendering dependency, not a runtime one: the demo, the
+# tests and CI all run without it. Importing the renderer must not turn a
+# missing optional tool into a suite-wide failure, so the tests that need it
+# skip instead.
+try:
+    import render_demo_video as render
+    RENDERER_AVAILABLE = True
+    RENDERER_ERROR = None
+except ModuleNotFoundError as error:      # pragma: no cover - env dependent
+    render = None
+    RENDERER_AVAILABLE = False
+    RENDERER_ERROR = error
+
+
+def requires_renderer(test):
+    return unittest.skipUnless(
+        RENDERER_AVAILABLE,
+        f"video renderer unavailable ({RENDERER_ERROR}); "
+        f"install with: pip install -r requirements-video.txt")(test)
 
 
 @unittest.skipUnless(CAPTURE.exists(), "no captured run in capture/")
@@ -25,6 +43,8 @@ class CaptureMatchesNarration(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
+        if not RENDERER_AVAILABLE:
+            raise unittest.SkipTest(f"renderer unavailable ({RENDERER_ERROR})")
         cls.data = render.load_capture(CAPTURE)
 
     def test_narration_says_twenty_alerts_and_capture_agrees(self):
@@ -85,6 +105,7 @@ class CaptureMatchesNarration(unittest.TestCase):
         self.assertEqual(lab["repetitions"], 10)
 
 
+@requires_renderer
 class RendererUsesOnlyCapturedData(unittest.TestCase):
     """The renderer must not contain the numbers it claims to read."""
 
