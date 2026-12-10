@@ -134,7 +134,7 @@ badge and AWS console footage. Script: [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md).
 | Criterion | Where to look |
 |---|---|
 | **Technological Implementation** (25%) | `engine/bedrock_direct.py`, `engine/agents.py`, `engine/runtime.py` (real AWS calls); `DEMO_VS_REAL.md` (demo vs real, measured); `engine/core.py` (digest/expiry/precondition/replay); `BENCHMARK_RESULTS.md`; CI on `main` |
-| **Design** (25%) | Docker + `apprunner.yaml`/`render.yaml`, `serve.py`; one-command `run-demo.sh`/`run-real.sh`; `ARCHITECTURE_AS_BUILT.md`; 66 tests + live smoke test in CI |
+| **Design** (25%) | Docker + `apprunner.yaml`/`render.yaml`, `serve.py`; one-command `run-demo.sh`/`run-real.sh`; `ARCHITECTURE_AS_BUILT.md`; 80 tests + live smoke test in CI |
 | **Potential Impact** (25%) | `BENCHMARK_RESULTS.md` (80/80 adversarial, control-plane timings). No MTTR/ROI claim — no production baseline exists |
 | **Innovation/Idea** (25%) | Evidence→action binding via SHA-256 digest, separation of duties, expiry and replay guards, `simulation.html` explainer, `COMPETITIVE_REVIEW.md` |
 

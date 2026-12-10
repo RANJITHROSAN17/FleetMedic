@@ -132,6 +132,17 @@ Create proposal → Approve as demo approver → Execute simulation → Check te
 
 ### Scenario B — Real Amazon Bedrock (needs your AWS, ~5 minutes)
 
+**Not sure where the values below come from?** Run the setup check first — it
+inspects your machine and tells you exactly what is missing and where to click:
+
+```bash
+python scripts/check_aws_setup.py            # check only, no cost
+python scripts/check_aws_setup.py --probe    # also send one ~1 cent request
+```
+
+Or `run-real.cmd --check` / `./run-real.sh --check`. Full walkthrough, including
+how to get access keys and enable the model: **[AWS_SETUP.md](AWS_SETUP.md)**.
+
 Requires Bedrock **model access enabled** for the model in your region, and
 credentials allowed to call `bedrock:InvokeModel`.
 
@@ -191,7 +202,7 @@ These must be **refused**. If any succeeds, that is a bug:
 
 ```bash
 pip install -r requirements-dev.txt          # test tooling (real httpx, not httpx2)
-python -m unittest discover -s tests -v     # 66 tests, no AWS
+python -m unittest discover -s tests -v     # 80 tests, no AWS
 python scripts/safety_lab.py --repetitions 10 --output safety-lab.json
 python scripts/benchmark.py                 # writes BENCHMARK_RESULTS.md
 python scripts/demo_vs_real.py              # demo vs real, side by side
@@ -281,10 +292,12 @@ are **not implemented** and are not claimed as working.
 | `run-demo.cmd` / `run-real.cmd` | One-command launchers (Windows; no policy change needed) |
 | `run-demo.sh` / `run-real.sh` / `run-demo.ps1` | One-command launchers (macOS, Linux, PowerShell) |
 | `scripts/deploy_aws.sh` | One-command App Runner deploy, plus `--teardown` |
+| `scripts/check_aws_setup.py` | Diagnoses missing AWS setup, with per-item guidance |
+| `AWS_SETUP.md` | Where credentials, region and model ID come from |
 | `scripts/verify_aws.py` | Real call → `REAL_AWS_EVIDENCE.md` |
 | `scripts/benchmark.py`, `scripts/safety_lab.py` | Measured results, adversarial scenarios |
 | `scripts/demo_vs_real.py`, `DEMO_VS_REAL.md` | Demo mode and real AWS compared from live runs |
-| `tests/` | 66 tests, AWS-free; plus browser-JS parity harnesses |
+| `tests/` | 80 tests, AWS-free; plus browser-JS parity harnesses |
 | `Dockerfile`, `apprunner.yaml`, `render.yaml` | Hosting configurations |
 | `FleetMedicRuntime/` | Selected Runtime source; **partial scaffold** |
 | `infra/` | Limited CDK skeleton and least-privilege role policy |

@@ -28,6 +28,9 @@ check('page has copy buttons', raw.length > 0, raw.length);
 // finish by invoking a launcher. Diagnostics like `python scripts/verify_aws.py`
 // are run from the repo root and are checked for shape, not entry.
 const isLauncherCommand = cmd => /run-(demo|real)\.(sh|cmd|ps1)/.test(cmd);
+// `--check` mode deliberately validates the environment instead of starting the
+// server, so it does not need a model, but it must still be a real invocation.
+const isCheckMode = cmd => /run-real\.(sh|cmd|ps1)\s+--check/.test(cmd);
 
 for (const cmd of raw) {
   const firstLine = cmd.split('\n')[0];
@@ -50,11 +53,13 @@ for (const cmd of raw) {
   // Windows .cmd launchers carry no path prefix at all.
   if (/run-[\w.-]+\.cmd/.test(cmd)) {
     check(`[${firstLine.slice(0, 40)}] cmd launcher is bare`,
-      /^run-demo\.cmd$|^run-real\.cmd$/m.test(cmd), JSON.stringify(cmd));
+      /^run-(demo|real)\.cmd( --check)?$/m.test(cmd), JSON.stringify(cmd));
   }
 
-  // The real-mode commands must set a target, or the launcher refuses to start.
-  if (/run-real\.(sh|cmd|ps1)/.test(cmd)) {
+  // Real-mode commands that START the server must name a target, or the
+  // launcher refuses to start. A --check run is exempt: it reports what is
+  // missing instead of starting.
+  if (/run-real\.(sh|cmd|ps1)/.test(cmd) && !isCheckMode(cmd)) {
     check(`[${firstLine.slice(0, 40)}] real command selects a path`,
       /FLEETMEDIC_BEDROCK_MODEL|FLEETMEDIC_RUNTIME_ARN/.test(cmd), JSON.stringify(cmd));
   }
@@ -63,7 +68,7 @@ for (const cmd of raw) {
   const lastLine = cmd.trimEnd().split('\n').pop().trim();
   if (isLauncherCommand(cmd)) {
     check(`[${firstLine.slice(0, 40)}] ends with a launcher invocation`,
-      /^(?:\.\/|\.\\|)run-(?:demo|real)\.(?:sh|cmd|ps1)$/.test(lastLine),
+      /^(?:\.\/|\.\\|)run-(?:demo|real)\.(?:sh|cmd|ps1)(?: --check)?$/.test(lastLine),
       JSON.stringify(lastLine));
   } else {
     check(`[${firstLine.slice(0, 40)}] ends with a command, not a comment`,

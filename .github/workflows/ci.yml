@@ -92,6 +92,21 @@ jobs:
           print("Windows launchers OK (CRLF, self-locating, run serve.py)")
           PY
 
+      - name: AWS setup checker fails closed without credentials
+        # No AWS credentials exist in CI, so this exercises the guidance path.
+        run: |
+          if python scripts/check_aws_setup.py; then
+            echo "checker should exit non-zero when unconfigured"; exit 1
+          fi
+          python - <<'PY'
+          import subprocess, sys
+          out = subprocess.run([sys.executable, "scripts/check_aws_setup.py"],
+                               capture_output=True, text=True)
+          if "aws configure" not in out.stdout or "AWS_SETUP.md" not in out.stdout:
+              sys.exit("checker must give actionable guidance, not just fail")
+          print("checker fails closed with guidance")
+          PY
+
       - name: Demo-vs-real comparison is honest and reproducible
         # Regenerates the report in CI (no AWS credentials exist here), then
         # asserts the script recorded the fail-closed path instead of inventing

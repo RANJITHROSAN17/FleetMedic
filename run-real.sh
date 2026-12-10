@@ -13,6 +13,9 @@
 #   # or use an already-deployed AgentCore Runtime instead of direct Bedrock:
 #   export FLEETMEDIC_RUNTIME_ARN=arn:aws:bedrock-agentcore:...
 #   ./run-real.sh
+#
+#   # not sure what to set? check the setup first, with guidance on gaps:
+#   ./run-real.sh --check
 set -euo pipefail
 
 cd "$(dirname "$0")"
@@ -35,6 +38,12 @@ done
 say "Installing dependencies ..."
 python -m pip install --quiet --upgrade pip
 python -m pip install --quiet -r requirements.txt
+
+# --- setup check mode -------------------------------------------------------
+if [ "${1:-}" = "--check" ]; then
+  say "Checking your AWS setup ..."
+  exec python scripts/check_aws_setup.py --probe
+fi
 
 # --- 2. credentials and target ---------------------------------------------
 AWS_REGION="${AWS_REGION:-ap-southeast-2}"
