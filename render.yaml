@@ -1,11 +1,27 @@
-# One-click deploy on https://render.com (free tier can run this demo).
-# In Render: New + > Blueprint > pick this repo. No secrets required.
+# One-click deploy on https://render.com.
+#
+# TWO MODES — read before switching:
+#
+#  1) DEFAULT (works immediately, no AWS): demo rule engine.
+#     The badge reads "DEMO MODE — RULES". Judges can run everything, but the
+#     diagnosis is explicitly not a model call.
+#
+#  2) REAL MODEL (recommended for judging): uncomment `plan`, `type` and the
+#     FLEETMEDIC_BEDROCK_MODEL env var below, then add AWS credentials in the
+#     Render dashboard (Environment > Secret Files / Env Vars). The badge reads
+#     "LIVE — AMAZON BEDROCK" and judges get real model output with no AWS
+#     account of their own.
+#
+# Why the free tier cannot do mode 2: Render free instances have no IAM role
+# attached, so the server cannot call Bedrock. You need either a paid Render
+# instance + static AWS credentials, or deploy to AWS with an IAM role (best,
+# and what `infra/` is for). See DEPLOY.md.
 services:
   - type: web
     name: fleetmedic-demo
     runtime: docker
     dockerfilePath: ./Dockerfile
-    plan: free
+    plan: free          # mode 2: change to "starter"
     healthCheckPath: /health
     autoDeploy: true
     envVars:
@@ -13,5 +29,17 @@ services:
         value: "1"
       - key: FLEETMEDIC_ALLOW_RESET
         value: "1"
-      # Synthetic demo only. NEVER add AWS keys here.
-      # To use the real AgentCore path instead, set FLEETMEDIC_RUNTIME_ARN as a secret.
+      # --- Mode 2: real Amazon Bedrock. Uncomment and set AWS creds as secrets. ---
+      # - key: FLEETMEDIC_BEDROCK_MODEL
+      #   value: amazon.nova-lite-v1:0
+      # - key: AWS_REGION
+      #   value: ap-southeast-2
+      # - key: AWS_ACCESS_KEY_ID
+      #   sync: false      # set in dashboard, never in git
+      # - key: AWS_SECRET_ACCESS_KEY
+      #   sync: false
+      # --- Cost ceiling for public real-model calls ---
+      - key: FLEETMEDIC_MAX_MODEL_CALLS_PER_CLIENT
+        value: "5"
+      - key: FLEETMEDIC_MAX_MODEL_CALLS_PER_DAY
+        value: "300"

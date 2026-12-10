@@ -1,0 +1,46 @@
+# AWS App Runner config — REAL Bedrock model, IAM role, no long-lived secrets.
+#
+# This is the recommended way to let judges test the real thing:
+#   - the service runs in your AWS account with an instance role
+#   - judges get a plain HTTPS URL and need no AWS credentials
+#   - no access keys are stored in the repo or the app
+#
+# Setup (see DEPLOY.md "Option D"):
+#   1. Create the instance role + policy in infra/instance-role-policy.json
+#   2. App Runner > Create service > Source: this GitHub repo, branch main
+#   3. Configuration: "Use a configuration file" (this file)
+#   4. Security > Instance role: the role from step 1
+#   5. Add env var FLEETMEDIC_BEDROCK_MODEL (or FLEETMEDIC_RUNTIME_ARN) below
+#
+# If you remove FLEETMEDIC_BEDROCK_MODEL the app still starts and falls back to
+# the clearly-labelled demo rule engine, so the service never crash-loops.
+version: 1.0
+runtime: python311
+build:
+  commands:
+    build:
+      - pip install -r requirements.txt
+run:
+  command: python serve.py
+  network:
+    port: 8000
+  env:
+    - name: PORT
+      value: "8000"
+    - name: AWS_REGION
+      value: ap-southeast-2
+    # --- REAL MODEL: uncomment ONE of these two ---
+    # - name: FLEETMEDIC_BEDROCK_MODEL
+    #   value: amazon.nova-lite-v1:0
+    # - name: FLEETMEDIC_RUNTIME_ARN
+    #   value: arn:aws:bedrock-agentcore:ap-southeast-2:ACCOUNT:runtime/FleetMedic
+    # --- cost ceiling for public real-model calls ---
+    - name: FLEETMEDIC_MAX_MODEL_CALLS_PER_CLIENT
+      value: "5"
+    - name: FLEETMEDIC_MAX_MODEL_CALLS_PER_DAY
+      value: "300"
+    - name: FLEETMEDIC_ALLOW_RESET
+      value: "1"
+    # Keep this on: if Bedrock is unreachable the demo still runs, labelled.
+    - name: FLEETMEDIC_DEMO_MODE
+      value: "1"

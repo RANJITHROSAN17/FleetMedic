@@ -85,6 +85,10 @@ class DiagnoseRouteTests(unittest.TestCase):
         import engine.api as api
 
         self.api = api
+        # Real model paths are rate limited; give each test a clean budget.
+        from engine.guard import ModelCallGuard
+
+        api.model_guard = ModelCallGuard(per_client=10, window_seconds=3600, daily_total=100)
         self.client = TestClient(api.app)
         self.h = {"X-Demo-Actor": "a-operator"}
         self.assertEqual(self.client.post("/local-admin/reset").status_code, 200)

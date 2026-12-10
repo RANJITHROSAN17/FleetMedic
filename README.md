@@ -11,7 +11,7 @@ FleetMedic explores how an MSP operator can move from a noisy incident to a revi
 >
 > **The full workflow runs with no AWS account, credentials or cost.**
 >
-> - **Hosted demo:** see the submission form for the URL, or deploy it yourself in ~5 minutes with [DEPLOY.md](DEPLOY.md) (`render.yaml` and a `Dockerfile` are included, no secrets required).
+> - **Hosted demo:** see the submission form for the URL. The hosted instance can call **real Amazon Bedrock** on the server's IAM role, so judges get real model output without an AWS account; a rate-limited cost guard caps spend. Setup: [DEPLOY.md](DEPLOY.md) Option D. Deploy your own in ~5 minutes with `render.yaml` / `Dockerfile` / `apprunner.yaml`.
 > - **Run locally (any OS):**
 >   ```bash
 >   pip install -r requirements.txt
@@ -20,6 +20,8 @@ FleetMedic explores how an MSP operator can move from a noisy incident to a revi
 > - **Original safety lab (no AWS):** `python -m unittest discover -s tests -v`
 >
 > In demo mode, diagnosis step 2 returns a **deterministic rule-based advisory that is labelled as simulated** — it is not a model call. The real AgentCore + Strands + Amazon Bedrock path is used automatically whenever `FLEETMEDIC_RUNTIME_ARN` is configured. The UI badge always tells you which path produced the answer. Full guide: [DEPLOY.md](DEPLOY.md).
+>
+> **What is real vs. simulated:** the Bedrock AgentCore diagnosis is a real model call; evidence, remediation and verification are simulated. To reproduce and capture the real-AWS path, run `python scripts/verify_aws.py` — see [AWS_VERIFICATION.md](AWS_VERIFICATION.md).
 
 ## The MSP problem
 
@@ -153,6 +155,12 @@ persona headers are not authentication.
 | `serve.py`, `Dockerfile`, `render.yaml` | AWS-free judge demo entrypoint and hosting config |
 | `engine/demo_diagnosis.py` | Labelled deterministic demo diagnosis (not a model) |
 | `DEPLOY.md` | How to host and how judges run the demo |
+| `AWS_VERIFICATION.md` | Real-vs-simulated boundary, and how to prove the AWS path |
+| `scripts/verify_aws.py` | Calls the real Runtime and writes capturable evidence |
+| `engine/bedrock_direct.py` | Hosted real-model path: Amazon Bedrock Converse API |
+| `engine/guard.py` | Per-client + daily cap on paid model calls |
+| `apprunner.yaml` | AWS App Runner config: IAM role, no stored keys |
+| `infra/instance-role-policy.json` | Least-privilege policy for the real-model host |
 | `LICENSE` | MIT |
 | `SUBMISSION_READINESS.md` | Submission gaps and required delivery gates |
 
@@ -162,7 +170,8 @@ persona headers are not authentication.
 - SQLite and in-process locking are for a local single-user demo. Audit records are mutable and the receipt checksum does not prove authorship.
 - All evidence, recovery actions and verification are synthetic. No customer AWS account is modified; the model is advisory only.
 - There is **no production authentication**: `X-Demo-Actor` headers are client-controlled. The hosted demo is acceptable only because it holds synthetic data and cannot mutate anything outside its own SQLite file. Do not deploy it with real data.
-- The demo-mode diagnosis is a deterministic rule engine, not a language model, and every response says so.
+- The demo-mode diagnosis is a deterministic rule engine, not a language model, and every response says so. When a real model answers, the response carries `model_called: true` and the UI badge and `/health` say so.
+- The paid-call guard is in-process (per-client window + global daily ceiling). It bounds spend on a single instance; it is **not** a distributed rate limiter and cannot stop determined abuse, so keep the daily ceiling low and watch billing.
 - It is not designed for public multi-tenant production use; there is no validated scale, monitoring or disaster recovery.
 - AgentCore Memory, Gateway, Identity and AWS DevOps Agent are **not demonstrated integrations** here. Do not assume their use from architecture drafts.
 - The copied Runtime IAM configuration has explicit denies but also broad allows that need review; no least-privilege or independent security audit is claimed.
