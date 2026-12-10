@@ -1,0 +1,6 @@
+{
+ "proposal_id": "prop-693931add44b",
+ "hash": "42489ede6c0a9cc2e9bf6dd42f802c22833d9ea7e46894e8d69cbdae6e52dd2c",
+ "action": "sim.rollback-release.v1",
+ "status": "WAITING_APPROVAL"
+}

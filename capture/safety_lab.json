@@ -1,0 +1,656 @@
+{
+  "format": "fleetmedic-safety-lab-v1",
+  "mode": "local in-memory simulation",
+  "limitations": [
+    "No AWS call or model inference",
+    "No real authentication or production tenant isolation tested",
+    "Timing excludes human approval and hosted network latency",
+    "Checksum is not a signature"
+  ],
+  "python": "3.11.2",
+  "repetitions": 10,
+  "passed": 80,
+  "total": 80,
+  "results": [
+    {
+      "run": 1,
+      "scenario": "happy_path",
+      "passed": true,
+      "duration_ms": 1.526,
+      "description": "Simulated recovery, tenant B health and receipt checksum",
+      "error": null
+    },
+    {
+      "run": 1,
+      "scenario": "no_approval",
+      "passed": true,
+      "duration_ms": 0.576,
+      "description": "Execution denied before approval; simulated service unchanged",
+      "error": null
+    },
+    {
+      "run": 1,
+      "scenario": "same_actor",
+      "passed": true,
+      "duration_ms": 0.563,
+      "description": "Requester cannot approve their own proposal in the simulator",
+      "error": null
+    },
+    {
+      "run": 1,
+      "scenario": "cross_tenant",
+      "passed": true,
+      "duration_ms": 0.491,
+      "description": "Cross-tenant incident access and approval denied at Store boundary",
+      "error": null
+    },
+    {
+      "run": 1,
+      "scenario": "expired_approval",
+      "passed": true,
+      "duration_ms": 0.591,
+      "description": "Expired approval rejected; simulated service unchanged",
+      "error": null
+    },
+    {
+      "run": 1,
+      "scenario": "modified_action",
+      "passed": true,
+      "duration_ms": 0.571,
+      "description": "Changed proposal target rejected; simulated service unchanged",
+      "error": null
+    },
+    {
+      "run": 1,
+      "scenario": "changed_precondition",
+      "passed": true,
+      "duration_ms": 0.69,
+      "description": "Changed service precondition rejected",
+      "error": null
+    },
+    {
+      "run": 1,
+      "scenario": "replay",
+      "passed": true,
+      "duration_ms": 0.714,
+      "description": "Reusing an approval is rejected",
+      "error": null
+    },
+    {
+      "run": 2,
+      "scenario": "happy_path",
+      "passed": true,
+      "duration_ms": 0.849,
+      "description": "Simulated recovery, tenant B health and receipt checksum",
+      "error": null
+    },
+    {
+      "run": 2,
+      "scenario": "no_approval",
+      "passed": true,
+      "duration_ms": 0.543,
+      "description": "Execution denied before approval; simulated service unchanged",
+      "error": null
+    },
+    {
+      "run": 2,
+      "scenario": "same_actor",
+      "passed": true,
+      "duration_ms": 0.555,
+      "description": "Requester cannot approve their own proposal in the simulator",
+      "error": null
+    },
+    {
+      "run": 2,
+      "scenario": "cross_tenant",
+      "passed": true,
+      "duration_ms": 0.464,
+      "description": "Cross-tenant incident access and approval denied at Store boundary",
+      "error": null
+    },
+    {
+      "run": 2,
+      "scenario": "expired_approval",
+      "passed": true,
+      "duration_ms": 0.743,
+      "description": "Expired approval rejected; simulated service unchanged",
+      "error": null
+    },
+    {
+      "run": 2,
+      "scenario": "modified_action",
+      "passed": true,
+      "duration_ms": 0.642,
+      "description": "Changed proposal target rejected; simulated service unchanged",
+      "error": null
+    },
+    {
+      "run": 2,
+      "scenario": "changed_precondition",
+      "passed": true,
+      "duration_ms": 0.596,
+      "description": "Changed service precondition rejected",
+      "error": null
+    },
+    {
+      "run": 2,
+      "scenario": "replay",
+      "passed": true,
+      "duration_ms": 0.664,
+      "description": "Reusing an approval is rejected",
+      "error": null
+    },
+    {
+      "run": 3,
+      "scenario": "happy_path",
+      "passed": true,
+      "duration_ms": 0.843,
+      "description": "Simulated recovery, tenant B health and receipt checksum",
+      "error": null
+    },
+    {
+      "run": 3,
+      "scenario": "no_approval",
+      "passed": true,
+      "duration_ms": 0.526,
+      "description": "Execution denied before approval; simulated service unchanged",
+      "error": null
+    },
+    {
+      "run": 3,
+      "scenario": "same_actor",
+      "passed": true,
+      "duration_ms": 0.682,
+      "description": "Requester cannot approve their own proposal in the simulator",
+      "error": null
+    },
+    {
+      "run": 3,
+      "scenario": "cross_tenant",
+      "passed": true,
+      "duration_ms": 0.537,
+      "description": "Cross-tenant incident access and approval denied at Store boundary",
+      "error": null
+    },
+    {
+      "run": 3,
+      "scenario": "expired_approval",
+      "passed": true,
+      "duration_ms": 0.56,
+      "description": "Expired approval rejected; simulated service unchanged",
+      "error": null
+    },
+    {
+      "run": 3,
+      "scenario": "modified_action",
+      "passed": true,
+      "duration_ms": 0.591,
+      "description": "Changed proposal target rejected; simulated service unchanged",
+      "error": null
+    },
+    {
+      "run": 3,
+      "scenario": "changed_precondition",
+      "passed": true,
+      "duration_ms": 0.546,
+      "description": "Changed service precondition rejected",
+      "error": null
+    },
+    {
+      "run": 3,
+      "scenario": "replay",
+      "passed": true,
+      "duration_ms": 0.639,
+      "description": "Reusing an approval is rejected",
+      "error": null
+    },
+    {
+      "run": 4,
+      "scenario": "happy_path",
+      "passed": true,
+      "duration_ms": 0.848,
+      "description": "Simulated recovery, tenant B health and receipt checksum",
+      "error": null
+    },
+    {
+      "run": 4,
+      "scenario": "no_approval",
+      "passed": true,
+      "duration_ms": 0.582,
+      "description": "Execution denied before approval; simulated service unchanged",
+      "error": null
+    },
+    {
+      "run": 4,
+      "scenario": "same_actor",
+      "passed": true,
+      "duration_ms": 0.52,
+      "description": "Requester cannot approve their own proposal in the simulator",
+      "error": null
+    },
+    {
+      "run": 4,
+      "scenario": "cross_tenant",
+      "passed": true,
+      "duration_ms": 0.453,
+      "description": "Cross-tenant incident access and approval denied at Store boundary",
+      "error": null
+    },
+    {
+      "run": 4,
+      "scenario": "expired_approval",
+      "passed": true,
+      "duration_ms": 0.658,
+      "description": "Expired approval rejected; simulated service unchanged",
+      "error": null
+    },
+    {
+      "run": 4,
+      "scenario": "modified_action",
+      "passed": true,
+      "duration_ms": 0.716,
+      "description": "Changed proposal target rejected; simulated service unchanged",
+      "error": null
+    },
+    {
+      "run": 4,
+      "scenario": "changed_precondition",
+      "passed": true,
+      "duration_ms": 0.598,
+      "description": "Changed service precondition rejected",
+      "error": null
+    },
+    {
+      "run": 4,
+      "scenario": "replay",
+      "passed": true,
+      "duration_ms": 0.803,
+      "description": "Reusing an approval is rejected",
+      "error": null
+    },
+    {
+      "run": 5,
+      "scenario": "happy_path",
+      "passed": true,
+      "duration_ms": 0.855,
+      "description": "Simulated recovery, tenant B health and receipt checksum",
+      "error": null
+    },
+    {
+      "run": 5,
+      "scenario": "no_approval",
+      "passed": true,
+      "duration_ms": 0.516,
+      "description": "Execution denied before approval; simulated service unchanged",
+      "error": null
+    },
+    {
+      "run": 5,
+      "scenario": "same_actor",
+      "passed": true,
+      "duration_ms": 0.497,
+      "description": "Requester cannot approve their own proposal in the simulator",
+      "error": null
+    },
+    {
+      "run": 5,
+      "scenario": "cross_tenant",
+      "passed": true,
+      "duration_ms": 0.459,
+      "description": "Cross-tenant incident access and approval denied at Store boundary",
+      "error": null
+    },
+    {
+      "run": 5,
+      "scenario": "expired_approval",
+      "passed": true,
+      "duration_ms": 0.556,
+      "description": "Expired approval rejected; simulated service unchanged",
+      "error": null
+    },
+    {
+      "run": 5,
+      "scenario": "modified_action",
+      "passed": true,
+      "duration_ms": 0.567,
+      "description": "Changed proposal target rejected; simulated service unchanged",
+      "error": null
+    },
+    {
+      "run": 5,
+      "scenario": "changed_precondition",
+      "passed": true,
+      "duration_ms": 0.628,
+      "description": "Changed service precondition rejected",
+      "error": null
+    },
+    {
+      "run": 5,
+      "scenario": "replay",
+      "passed": true,
+      "duration_ms": 0.65,
+      "description": "Reusing an approval is rejected",
+      "error": null
+    },
+    {
+      "run": 6,
+      "scenario": "happy_path",
+      "passed": true,
+      "duration_ms": 0.812,
+      "description": "Simulated recovery, tenant B health and receipt checksum",
+      "error": null
+    },
+    {
+      "run": 6,
+      "scenario": "no_approval",
+      "passed": true,
+      "duration_ms": 0.505,
+      "description": "Execution denied before approval; simulated service unchanged",
+      "error": null
+    },
+    {
+      "run": 6,
+      "scenario": "same_actor",
+      "passed": true,
+      "duration_ms": 0.522,
+      "description": "Requester cannot approve their own proposal in the simulator",
+      "error": null
+    },
+    {
+      "run": 6,
+      "scenario": "cross_tenant",
+      "passed": true,
+      "duration_ms": 0.444,
+      "description": "Cross-tenant incident access and approval denied at Store boundary",
+      "error": null
+    },
+    {
+      "run": 6,
+      "scenario": "expired_approval",
+      "passed": true,
+      "duration_ms": 0.569,
+      "description": "Expired approval rejected; simulated service unchanged",
+      "error": null
+    },
+    {
+      "run": 6,
+      "scenario": "modified_action",
+      "passed": true,
+      "duration_ms": 0.691,
+      "description": "Changed proposal target rejected; simulated service unchanged",
+      "error": null
+    },
+    {
+      "run": 6,
+      "scenario": "changed_precondition",
+      "passed": true,
+      "duration_ms": 0.645,
+      "description": "Changed service precondition rejected",
+      "error": null
+    },
+    {
+      "run": 6,
+      "scenario": "replay",
+      "passed": true,
+      "duration_ms": 0.663,
+      "description": "Reusing an approval is rejected",
+      "error": null
+    },
+    {
+      "run": 7,
+      "scenario": "happy_path",
+      "passed": true,
+      "duration_ms": 0.78,
+      "description": "Simulated recovery, tenant B health and receipt checksum",
+      "error": null
+    },
+    {
+      "run": 7,
+      "scenario": "no_approval",
+      "passed": true,
+      "duration_ms": 0.541,
+      "description": "Execution denied before approval; simulated service unchanged",
+      "error": null
+    },
+    {
+      "run": 7,
+      "scenario": "same_actor",
+      "passed": true,
+      "duration_ms": 0.591,
+      "description": "Requester cannot approve their own proposal in the simulator",
+      "error": null
+    },
+    {
+      "run": 7,
+      "scenario": "cross_tenant",
+      "passed": true,
+      "duration_ms": 0.551,
+      "description": "Cross-tenant incident access and approval denied at Store boundary",
+      "error": null
+    },
+    {
+      "run": 7,
+      "scenario": "expired_approval",
+      "passed": true,
+      "duration_ms": 0.607,
+      "description": "Expired approval rejected; simulated service unchanged",
+      "error": null
+    },
+    {
+      "run": 7,
+      "scenario": "modified_action",
+      "passed": true,
+      "duration_ms": 0.519,
+      "description": "Changed proposal target rejected; simulated service unchanged",
+      "error": null
+    },
+    {
+      "run": 7,
+      "scenario": "changed_precondition",
+      "passed": true,
+      "duration_ms": 0.603,
+      "description": "Changed service precondition rejected",
+      "error": null
+    },
+    {
+      "run": 7,
+      "scenario": "replay",
+      "passed": true,
+      "duration_ms": 0.68,
+      "description": "Reusing an approval is rejected",
+      "error": null
+    },
+    {
+      "run": 8,
+      "scenario": "happy_path",
+      "passed": true,
+      "duration_ms": 0.826,
+      "description": "Simulated recovery, tenant B health and receipt checksum",
+      "error": null
+    },
+    {
+      "run": 8,
+      "scenario": "no_approval",
+      "passed": true,
+      "duration_ms": 0.609,
+      "description": "Execution denied before approval; simulated service unchanged",
+      "error": null
+    },
+    {
+      "run": 8,
+      "scenario": "same_actor",
+      "passed": true,
+      "duration_ms": 0.496,
+      "description": "Requester cannot approve their own proposal in the simulator",
+      "error": null
+    },
+    {
+      "run": 8,
+      "scenario": "cross_tenant",
+      "passed": true,
+      "duration_ms": 0.464,
+      "description": "Cross-tenant incident access and approval denied at Store boundary",
+      "error": null
+    },
+    {
+      "run": 8,
+      "scenario": "expired_approval",
+      "passed": true,
+      "duration_ms": 0.57,
+      "description": "Expired approval rejected; simulated service unchanged",
+      "error": null
+    },
+    {
+      "run": 8,
+      "scenario": "modified_action",
+      "passed": true,
+      "duration_ms": 0.574,
+      "description": "Changed proposal target rejected; simulated service unchanged",
+      "error": null
+    },
+    {
+      "run": 8,
+      "scenario": "changed_precondition",
+      "passed": true,
+      "duration_ms": 0.692,
+      "description": "Changed service precondition rejected",
+      "error": null
+    },
+    {
+      "run": 8,
+      "scenario": "replay",
+      "passed": true,
+      "duration_ms": 0.7,
+      "description": "Reusing an approval is rejected",
+      "error": null
+    },
+    {
+      "run": 9,
+      "scenario": "happy_path",
+      "passed": true,
+      "duration_ms": 0.876,
+      "description": "Simulated recovery, tenant B health and receipt checksum",
+      "error": null
+    },
+    {
+      "run": 9,
+      "scenario": "no_approval",
+      "passed": true,
+      "duration_ms": 0.573,
+      "description": "Execution denied before approval; simulated service unchanged",
+      "error": null
+    },
+    {
+      "run": 9,
+      "scenario": "same_actor",
+      "passed": true,
+      "duration_ms": 0.559,
+      "description": "Requester cannot approve their own proposal in the simulator",
+      "error": null
+    },
+    {
+      "run": 9,
+      "scenario": "cross_tenant",
+      "passed": true,
+      "duration_ms": 0.461,
+      "description": "Cross-tenant incident access and approval denied at Store boundary",
+      "error": null
+    },
+    {
+      "run": 9,
+      "scenario": "expired_approval",
+      "passed": true,
+      "duration_ms": 0.568,
+      "description": "Expired approval rejected; simulated service unchanged",
+      "error": null
+    },
+    {
+      "run": 9,
+      "scenario": "modified_action",
+      "passed": true,
+      "duration_ms": 0.525,
+      "description": "Changed proposal target rejected; simulated service unchanged",
+      "error": null
+    },
+    {
+      "run": 9,
+      "scenario": "changed_precondition",
+      "passed": true,
+      "duration_ms": 0.609,
+      "description": "Changed service precondition rejected",
+      "error": null
+    },
+    {
+      "run": 9,
+      "scenario": "replay",
+      "passed": true,
+      "duration_ms": 0.674,
+      "description": "Reusing an approval is rejected",
+      "error": null
+    },
+    {
+      "run": 10,
+      "scenario": "happy_path",
+      "passed": true,
+      "duration_ms": 0.812,
+      "description": "Simulated recovery, tenant B health and receipt checksum",
+      "error": null
+    },
+    {
+      "run": 10,
+      "scenario": "no_approval",
+      "passed": true,
+      "duration_ms": 0.584,
+      "description": "Execution denied before approval; simulated service unchanged",
+      "error": null
+    },
+    {
+      "run": 10,
+      "scenario": "same_actor",
+      "passed": true,
+      "duration_ms": 0.468,
+      "description": "Requester cannot approve their own proposal in the simulator",
+      "error": null
+    },
+    {
+      "run": 10,
+      "scenario": "cross_tenant",
+      "passed": true,
+      "duration_ms": 0.518,
+      "description": "Cross-tenant incident access and approval denied at Store boundary",
+      "error": null
+    },
+    {
+      "run": 10,
+      "scenario": "expired_approval",
+      "passed": true,
+      "duration_ms": 0.508,
+      "description": "Expired approval rejected; simulated service unchanged",
+      "error": null
+    },
+    {
+      "run": 10,
+      "scenario": "modified_action",
+      "passed": true,
+      "duration_ms": 0.657,
+      "description": "Changed proposal target rejected; simulated service unchanged",
+      "error": null
+    },
+    {
+      "run": 10,
+      "scenario": "changed_precondition",
+      "passed": true,
+      "duration_ms": 0.705,
+      "description": "Changed service precondition rejected",
+      "error": null
+    },
+    {
+      "run": 10,
+      "scenario": "replay",
+      "passed": true,
+      "duration_ms": 0.605,
+      "description": "Reusing an approval is rejected",
+      "error": null
+    }
+  ]
+}

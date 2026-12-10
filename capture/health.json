@@ -1,0 +1,6 @@
+{
+ "status": "ok",
+ "mode": "SIMULATED",
+ "diagnosis_mode": "demo-rules",
+ "security": "DEMO \u2014 synthetic data only; demo personas are not authenticated"
+}
