@@ -28,7 +28,7 @@ if [ -z "$PY" ]; then
   echo "Install Python 3.10 or newer, then run this script again."
   echo "  macOS:   brew install python"
   echo "  Ubuntu:  sudo apt install python3 python3-venv"
-  echo "  Windows: use run-demo.ps1 instead"
+  echo "  Windows: use run-demo.cmd instead (no execution-policy change needed)"
   exit 1
 fi
 say "Using $("$PY" --version 2>&1)"

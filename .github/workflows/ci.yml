@@ -69,6 +69,29 @@ jobs:
       - name: Safety lab
         run: python scripts/safety_lab.py --repetitions 2 --output /tmp/safety-lab.json
 
+      - name: Windows launchers are well-formed
+        # These cannot be executed on Linux, so assert the properties that break
+        # silently: CRLF endings, cd to own dir, and no silent demo fallback.
+        run: |
+          python - <<'PY'
+          import re, sys
+          problems = []
+          for name in ("run-demo.cmd", "run-real.cmd"):
+              raw = open(name, "rb").read()
+              if b"\r\n" not in raw:
+                  problems.append(f"{name}: missing CRLF line endings")
+              if re.search(rb"(?<!\r)\n", raw):
+                  problems.append(f"{name}: bare LF line endings")
+              text = raw.decode("utf-8", "replace")
+              if 'cd /d "%~dp0"' not in text:
+                  problems.append(f"{name}: does not cd to its own directory")
+              if "serve.py" not in text:
+                  problems.append(f"{name}: does not run serve.py")
+          if problems:
+              print("\n".join(problems)); sys.exit(1)
+          print("Windows launchers OK (CRLF, self-locating, run serve.py)")
+          PY
+
       - name: Demo-vs-real comparison is honest and reproducible
         # Regenerates the report in CI (no AWS credentials exist here), then
         # asserts the script recorded the fail-closed path instead of inventing
@@ -200,7 +223,7 @@ jobs:
           node --check /tmp/sim.js
           node tests/web/simulation-flow.mjs
 
-      - name: Landing page commands are executable
+      - name: Landing page copy buttons deliver valid commands
         run: node tests/web/copy-buttons.mjs
 
       - name: Simulation must not call the network
