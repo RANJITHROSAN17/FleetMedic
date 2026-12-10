@@ -1,0 +1,11 @@
+.git
+.venv/
+__pycache__/
+*.pyc
+*.db
+tests/
+demo_video/
+FleetMedic_Hosted_Foundation/
+FleetMedicRuntime/
+infra/
+*.md

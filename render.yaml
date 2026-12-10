@@ -1,0 +1,17 @@
+# One-click deploy on https://render.com (free tier can run this demo).
+# In Render: New + > Blueprint > pick this repo. No secrets required.
+services:
+  - type: web
+    name: fleetmedic-demo
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: FLEETMEDIC_DEMO_MODE
+        value: "1"
+      - key: FLEETMEDIC_ALLOW_RESET
+        value: "1"
+      # Synthetic demo only. NEVER add AWS keys here.
+      # To use the real AgentCore path instead, set FLEETMEDIC_RUNTIME_ARN as a secret.
