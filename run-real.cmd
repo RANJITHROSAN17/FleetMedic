@@ -16,6 +16,10 @@ REM
 REM  Or use an already-deployed AgentCore Runtime instead of direct Bedrock:
 REM      set FLEETMEDIC_RUNTIME_ARN=arn:aws:bedrock-agentcore:...
 REM      run-real.cmd
+REM
+REM  Not sure what to set? Run the setup check first - it tells you exactly
+REM  what is missing and where to get it:
+REM      run-real.cmd --check
 REM ===========================================================================
 setlocal EnableDelayedExpansion
 cd /d "%~dp0"
@@ -33,6 +37,9 @@ if not defined PY (
     pause
     exit /b 1
 )
+REM --- setup check mode ------------------------------------------------------
+if /i "%~1"=="--check" goto :setupcheck
+
 echo [1/4] Using:
 %PY% --version
 
@@ -119,5 +126,21 @@ echo  Stop with Ctrl+C.
 echo.
 
 "%VENV_PY%" serve.py
+goto :eof
+
+REM ===========================================================================
+:setupcheck
+REM Verifies SDK, region, credentials and model access, then explains any gap.
+REM See AWS_SETUP.md for where each value comes from.
+echo Checking your AWS setup ...
+if not exist ".venv\Scripts\python.exe" (
+    echo   creating .venv first ...
+    %PY% -m venv .venv
+)
+set "VENV_PY=%CD%\.venv\Scripts\python.exe"
+"%VENV_PY%" -m pip install --quiet -r requirements.txt
+set "PYTHONPATH=%CD%"
+"%VENV_PY%" scripts\check_aws_setup.py --probe %2 %3
+goto :eof
 
 endlocal

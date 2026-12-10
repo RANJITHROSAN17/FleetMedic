@@ -412,6 +412,37 @@ Seeding synthetic tenants into .demo-state.db ...
     then run the script. It checks your identity and probes the model <em>before</em>
     starting the server, so failures are explained rather than cryptic.</p>
 
+    <div style="border:1px solid var(--line);border-radius:9px;padding:12px 14px;margin:0 0 14px;background:#0e1621">
+      <b style="color:var(--text)">Not sure what to put in those three values?</b>
+      <span style="color:var(--dim)">Run the check — it inspects your machine and tells you
+      exactly what is missing and where to get it:</span>
+      <pre style="margin:8px 0 0"><button class="copy" data-copy="cd FleetMedic-main
+run-real.cmd --check">Copy</button><span class="c"># Windows</span>
+cd FleetMedic-main
+run-real.cmd --check</pre>
+      <pre style="margin:6px 0 0"><button class="copy" data-copy="cd FleetMedic-main
+./run-real.sh --check">Copy</button><span class="c"># macOS / Linux</span>
+cd FleetMedic-main
+./run-real.sh --check</pre>
+      <span style="color:var(--dim);font-size:12.5px">Full walkthrough of where each value comes
+      from: <a href="https://github.com/RANJITHROSAN17/FleetMedic/blob/main/AWS_SETUP.md"
+      style="color:var(--mint)">AWS_SETUP.md</a></span>
+    </div>
+
+    <p style="margin:0;color:var(--dim);font-size:13px">
+      <b style="color:var(--text)">Where the three values come from, in one line each:</b><br>
+      <code>AWS_PROFILE</code> — a profile from <code>aws configure</code>, which writes
+      <code>~/.aws/credentials</code>. If you used <code>aws configure</code> with no profile
+      name, skip this variable entirely.<br>
+      <code>AWS_REGION</code> — a region that has your model. <code>us-east-1</code> has the
+      widest availability; <code>ap-southeast-2</code> is the default.<br>
+      <code>FLEETMEDIC_BEDROCK_MODEL</code> — a fixed model id. Use
+      <code>amazon.nova-lite-v1:0</code>, or a <code>us.</code>/<code>apac.</code> prefixed
+      cross-region id.<br>
+      <b style="color:var(--text)">Before any of this</b>, enable the model once per region:
+      Bedrock console → <b>Model access</b> → <b>Enable specific models</b> → Nova Lite → Submit.
+    </p>
+
     <pre><button class="copy" data-copy="cd FleetMedic-main
 export AWS_PROFILE=your-profile
 export AWS_REGION=ap-southeast-2
