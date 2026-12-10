@@ -1,5 +1,25 @@
 # FleetMedic demo video — submission assets
 
+> ## ⚠ Action needed: re-record with the live model
+>
+> The current MP4 was recorded **before** the hosted real-model path existed, and
+> its accuracy notes below admit the runtime call was stubbed for the recording.
+> A judge who reads that file may conclude the AWS service is not really used,
+> which works against the project.
+>
+> Re-record using the real path before submitting:
+> 1. Deploy with `FLEETMEDIC_BEDROCK_MODEL` or `FLEETMEDIC_RUNTIME_ARN` set
+>    (see `DEPLOY.md` Option D) and confirm the console badge reads
+>    **LIVE — AMAZON BEDROCK** / **AGENTCORE LIVE**.
+> 2. Run `python scripts/verify_aws.py` on camera and open
+>    `REAL_AWS_EVIDENCE.md`.
+> 3. Show the AgentCore Runtime page and a CloudWatch log line for the same
+>    invocation (see `AWS_VERIFICATION.md` for the shot list).
+> 4. Keep the limitations segment — accuracy scores well.
+>
+> Once re-recorded, replace the "Accuracy notes" bullet about the stubbed
+> runtime call with a statement that the recorded diagnosis was a live call.
+
 Assets for the ~3-minute hackathon demo video (Track 1: Run Your MSP Better).
 The finished video is **2:13**, so everything reviewers need is inside the first
 3 minutes.
