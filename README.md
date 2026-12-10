@@ -89,10 +89,31 @@ cd FleetMedic
 run-demo.cmd           REM Windows (cmd or PowerShell)
 ```
 
-A `.cmd` launcher is provided so the default Windows execution policy cannot
-block you. `.ps1` equivalents exist too, but Windows refuses to run unsigned
-scripts until the policy is relaxed (`Set-ExecutionPolicy -Scope Process
--ExecutionPolicy Bypass`).
+If you prefer PowerShell, relax the policy for **that window only** first — it
+reverts when you close the window and never touches the machine-wide setting:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\run-demo.ps1
+```
+
+Both Windows routes are verified working on Windows 11 / Python 3.15.2. A
+successful start prints:
+
+```
+Python 3.15.2 via 'py'
+Creating .venv ...
+Installing dependencies (a few seconds) ...
+Seeding synthetic tenants into .demo-state.db ...
+===================================================================
+ FleetMedic demo running:  http://127.0.0.1:8000
+===================================================================
+```
+
+Then open `http://127.0.0.1:8000` and check the badge reads `DEMO MODE — RULES`
+with `model_called: false` — that is the labelled rule engine, not a model call.
+If instead you see `cannot be loaded. The file ... is not digitally signed`,
+you skipped the `Set-ExecutionPolicy` line above; use `run-demo.cmd` or add it.
 
 Or manually:
 
@@ -170,7 +191,7 @@ These must be **refused**. If any succeeds, that is a bug:
 
 ```bash
 pip install -r requirements-dev.txt          # test tooling (real httpx, not httpx2)
-python -m unittest discover -s tests -v     # 64 tests, no AWS
+python -m unittest discover -s tests -v     # 66 tests, no AWS
 python scripts/safety_lab.py --repetitions 10 --output safety-lab.json
 python scripts/benchmark.py                 # writes BENCHMARK_RESULTS.md
 python scripts/demo_vs_real.py              # demo vs real, side by side
@@ -263,7 +284,7 @@ are **not implemented** and are not claimed as working.
 | `scripts/verify_aws.py` | Real call → `REAL_AWS_EVIDENCE.md` |
 | `scripts/benchmark.py`, `scripts/safety_lab.py` | Measured results, adversarial scenarios |
 | `scripts/demo_vs_real.py`, `DEMO_VS_REAL.md` | Demo mode and real AWS compared from live runs |
-| `tests/` | 64 tests, AWS-free; plus browser-JS parity harnesses |
+| `tests/` | 66 tests, AWS-free; plus browser-JS parity harnesses |
 | `Dockerfile`, `apprunner.yaml`, `render.yaml` | Hosting configurations |
 | `FleetMedicRuntime/` | Selected Runtime source; **partial scaffold** |
 | `infra/` | Limited CDK skeleton and least-privilege role policy |

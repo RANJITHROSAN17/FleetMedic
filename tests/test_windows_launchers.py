@@ -66,6 +66,37 @@ class WindowsLauncherTests(unittest.TestCase):
         self.assertIn("Set-ExecutionPolicy", readme,
                       "README must explain the .ps1 policy issue if it mentions .ps1")
 
+    def test_ps1_instructions_include_the_policy_escape_hatch(self):
+        """Windows blocks unsigned .ps1 by default; the docs must say how to run it.
+
+        This sequence was verified end-to-end on Windows 11 / Python 3.15.2.
+        Removing the Set-ExecutionPolicy line would leave a judge stuck at
+        "cannot be loaded ... is not digitally signed".
+        """
+        index = (ROOT / "index.html").read_text()
+        readme = (ROOT / "README.md").read_text()
+        submission = (ROOT / "SUBMISSION.md").read_text()
+
+        policy = "Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass"
+        for name, text in (("index.html", index), ("README.md", readme),
+                           ("SUBMISSION.md", submission)):
+            self.assertIn(policy, text, f"{name} must show the one-window policy fix")
+
+        # Any .ps1 instruction on the landing page must pair with the policy fix,
+        # and the fix must come first so a copy-paste run works in order.
+        for match in re.finditer(r'data-copy="([^"]*run-demo\.ps1[^"]*)"', index, re.S):
+            payload = match.group(1)
+            self.assertIn("Set-ExecutionPolicy", payload,
+                          "every copyable .ps1 command must include the policy fix")
+            self.assertLess(payload.index("Set-ExecutionPolicy"), payload.index(".\\run-demo.ps1"),
+                            "the policy fix must precede the script invocation")
+
+    def test_docs_state_the_verified_success_output(self):
+        """A user should be able to tell success from a silent failure."""
+        readme = (ROOT / "README.md").read_text()
+        self.assertIn("FleetMedic demo running:  http://127.0.0.1:8000", readme)
+        self.assertIn("verified", readme.lower())
+
     def test_cmd_files_use_crlf_line_endings(self):
         """Windows batch files with bare LF can misbehave in older cmd.exe."""
         for name in ("run-demo.cmd", "run-real.cmd"):

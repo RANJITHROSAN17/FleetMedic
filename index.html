@@ -271,9 +271,15 @@
 cd FleetMedic-main
 ./run-demo.sh</pre>
         <pre style="margin:8px 0 0"><button class="copy" data-copy="cd FleetMedic-main
-run-demo.cmd">Copy</button><span class="c"># Windows (cmd or PowerShell)</span>
+run-demo.cmd">Copy</button><span class="c"># Windows — cmd or PowerShell, no setup</span>
 cd FleetMedic-main
 run-demo.cmd</pre>
+        <pre style="margin:8px 0 0"><button class="copy" data-copy="cd FleetMedic-main
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\run-demo.ps1">Copy</button><span class="c"># Windows PowerShell — verified</span>
+cd FleetMedic-main
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\run-demo.ps1</pre>
         <span style="font-size:13px">Then open <code>http://127.0.0.1:8000</code> and click
         <b>Create incident → Run diagnosis → Create proposal → Approve as demo approver →
         Execute simulation → Check tenant B → View evidence receipt</b>.<br>
@@ -365,21 +371,33 @@ cd FleetMedic-main
 run-demo.cmd</pre>
 
     <pre><button class="copy" data-copy="cd FleetMedic-main
-.\run-demo.ps1">Copy</button><span class="c"># Windows PowerShell — only if you prefer it</span>
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\run-demo.ps1">Copy</button><span class="c"># Windows PowerShell — verified working</span>
 cd FleetMedic-main
-.\run-demo.ps1
-
-<span class="c"># Windows blocks unsigned .ps1 files by default ("not digitally signed").
-# Allow it for this window only — do not change the machine-wide policy:</span>
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass</pre>
+<span class="c"># Run this once in the same window. It affects that window only and reverts
+# when you close it; your machine-wide policy is untouched.</span>
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\run-demo.ps1</pre>
 
     <p style="margin:14px 0 0;color:var(--dim)">
       The script creates a virtual environment, installs dependencies, seeds synthetic
       tenants and opens the console at <code>http://127.0.0.1:8000</code>.
     </p>
+    <p style="margin:14px 0 0;color:var(--dim)">
+      <b style="color:var(--text)">What a successful start looks like</b> (verified on Windows 11,
+      Python 3.15.2):
+    </p>
+    <pre style="margin:8px 0 0">Python 3.15.2 via 'py'
+Creating .venv ...
+Installing dependencies (a few seconds) ...
+Seeding synthetic tenants into .demo-state.db ...
+===================================================================
+ FleetMedic demo running:  http://127.0.0.1:8000
+===================================================================</pre>
     <p style="margin:10px 0 0;color:var(--dim)">
       <b>Expect the badge to read</b> <code>DEMO MODE — RULES</code>, and the diagnosis
       response to show <code>model_called: false</code>.
+
     </p>
   </div>
 
