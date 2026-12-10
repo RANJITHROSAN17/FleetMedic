@@ -69,20 +69,76 @@
     <span class="tag">AWS MSP AI HACKATHON · TRACK 1</span>
   </header>
 
-  <h1>Run it yourself — two scenarios, both included in the download.</h1>
+  <h1>Test FleetMedic — the exact steps, start here.</h1>
   <p class="lede">
-    FleetMedic turns a noisy incident into a reviewed recovery action while keeping
-    the evidence trail intact. Download the code and run either scenario. AI advises;
-    it never approves or executes.
+    Three ways to test, in increasing effort. <b>Start with step 0</b> — it needs
+    nothing at all. Each step states what you should see, so you can tell whether it
+    worked. FleetMedic turns a noisy incident into a reviewed recovery action while
+    keeping the evidence trail intact; AI advises and never approves or executes.
   </p>
 
-  <div class="btns">
-    <a class="btn" href="https://codeload.github.com/RANJITHROSAN17/FleetMedic/zip/refs/heads/main">
-      ⬇ Download source (ZIP, ~770 KB)</a>
-    <a class="btn ghost" href="./simulation.html">▶ See the workflow simulation (no install)</a>
-    <a class="btn ghost" href="https://github.com/RANJITHROSAN17/FleetMedic">View repository</a>
+  <!-- ============================ QUICK TEST PATH ============================ -->
+  <div class="card" style="border-color:#2f6b57;margin-bottom:6px">
+    <h2 style="margin-top:0">Quick test path</h2>
+
+    <ol style="margin:0;padding-left:22px;color:var(--dim)">
+      <li style="margin-bottom:14px">
+        <b style="color:var(--text)">See the workflow with no install, no AWS (30 seconds).</b><br>
+        Open the <a href="./simulation.html" style="color:var(--mint)">workflow simulation</a>,
+        press <b>Run all</b>, then try the red buttons.<br>
+        <span style="font-size:13px">✓ Expect: seven stages complete, and each red button is
+        <b>refused</b> with a reason — self-approval, replay, tampering, cross-tenant,
+        expiry. Tampering flips the digest to <b>MISMATCH</b>.</span>
+      </li>
+
+      <li style="margin-bottom:14px">
+        <b style="color:var(--text)">Run the real app in demo mode (no AWS, ~2 minutes).</b><br>
+        Download the ZIP, then run one script:
+        <pre style="margin:8px 0 0"><button class="copy" data-copy="cd FleetMedic-main
+./run-demo.sh">Copy</button><span class="c"># macOS / Linux</span>
+cd FleetMedic-main
+./run-demo.sh</pre>
+        <pre style="margin:8px 0 0"><button class="copy" data-copy="cd FleetMedic-main
+.\run-demo.ps1">Copy</button><span class="c"># Windows PowerShell</span>
+cd FleetMedic-main
+.\run-demo.ps1</pre>
+        <span style="font-size:13px">Then open <code>http://127.0.0.1:8000</code> and click
+        <b>Create incident → Run diagnosis → Create proposal → Approve as demo approver →
+        Execute simulation → Check tenant B → View evidence receipt</b>.<br>
+        ✓ Expect: badge reads <code>DEMO MODE — RULES</code> and the diagnosis shows
+        <code>model_called: false</code> (it is labelled rules, not a model).</span>
+      </li>
+
+      <li>
+        <b style="color:var(--text)">Run it against real Amazon Bedrock (needs your AWS, ~5 minutes).</b><br>
+        Set credentials and a model, then run one script. It checks your identity and
+        probes the model <em>before</em> starting:
+        <pre style="margin:8px 0 0"><button class="copy" data-copy="cd FleetMedic-main
+export AWS_PROFILE=your-profile
+export AWS_REGION=ap-southeast-2
+export FLEETMEDIC_BEDROCK_MODEL=amazon.nova-lite-v1:0
+./run-real.sh">Copy</button>cd FleetMedic-main
+export AWS_PROFILE=your-profile
+export AWS_REGION=ap-southeast-2
+export FLEETMEDIC_BEDROCK_MODEL=amazon.nova-lite-v1:0
+./run-real.sh</pre>
+        ✓ Expect: badge reads <code>LIVE — AMAZON BEDROCK</code>, and
+        <code>curl -s http://127.0.0.1:8000/health</code> returns
+        <code>"diagnosis_mode":"bedrock"</code>.<br>
+        <span style="font-size:13px;color:var(--amber)">Prerequisite: enable model access in
+        the Bedrock console for that model in that region. If it is not enabled the script
+        says so — the app fails closed and never fabricates model output.</span>
+      </li>
+    </ol>
+
+    <div class="btns" style="margin-top:16px">
+      <a class="btn" href="https://codeload.github.com/RANJITHROSAN17/FleetMedic/zip/refs/heads/main">
+        ⬇ Download the ZIP (needed for steps 1 and 2)</a>
+      <a class="btn ghost" href="./simulation.html">▶ Open simulation (step 0)</a>
+    </div>
+    <p class="sub" style="margin:10px 0 0">No git needed — the ZIP is everything.
+      Full written instructions: <a href="https://github.com/RANJITHROSAN17/FleetMedic#test-it-two-ways--both-supported-both-verified">README</a>.</p>
   </div>
-  <p class="sub">Not a git user? The ZIP is everything — no build step, no accounts.</p>
 
   <h2 id="simulation">See what happens at each step — in the browser</h2>
   <p class="sub">No install, no AWS: a step-by-step walkthrough of the incident
