@@ -58,6 +58,39 @@
   .log .deny .e{color:var(--red)} .log .pass .e{color:var(--mint)}
   #advisory{white-space:pre-wrap;font-size:12.5px;color:#c8d8e6;margin:0}
   .foot{margin-top:26px;color:var(--dim);font-size:12.5px;border-top:1px solid var(--line);padding-top:16px}
+
+  /* ---------- motion ---------- */
+  @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  @keyframes pop{0%{opacity:0;transform:scale(.85)}70%{transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
+  @keyframes sweep{0%{left:-35%}100%{left:105%}}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+
+  /* the stage list arrives top-down, like the request itself */
+  .stage{animation:rise .45s cubic-bezier(.4,0,.2,1) both;position:relative;overflow:hidden}
+  .stage:nth-child(1){animation-delay:.04s}.stage:nth-child(2){animation-delay:.09s}
+  .stage:nth-child(3){animation-delay:.14s}.stage:nth-child(4){animation-delay:.19s}
+  .stage:nth-child(5){animation-delay:.24s}.stage:nth-child(6){animation-delay:.29s}
+  .stage:nth-child(7){animation-delay:.34s}
+
+  /* a lit stage animates so the eye follows the active step */
+  .stage.active{animation:none}
+  .stage.active::after{
+    content:"";position:absolute;top:0;bottom:0;width:35%;pointer-events:none;
+    background:linear-gradient(90deg,transparent,rgba(123,225,185,.14),transparent);
+    animation:sweep 1.6s ease-in-out infinite}
+  .stage.active .n{animation:blink 1.4s ease-in-out infinite}
+
+  /* a stage that just completed pops its tick */
+  .stage.done .n{animation:pop .4s cubic-bezier(.34,1.56,.64,1) both}
+  .log li{animation:rise .3s ease-out both}
+  button{transition:transform .15s,background .15s,border-color .15s}
+  button:hover:not(:disabled){transform:translateY(-1px)}
+  .card{animation:rise .5s ease-out both}
+
+  @media(prefers-reduced-motion: reduce){
+    .stage,.stage .n,.card,.log li,.stage.active::after{animation:none!important}
+    button{transition:none}
+  }
   .foot a{color:var(--mint)}
 </style>
 </head>
@@ -68,6 +101,13 @@
     <div class="brand"><span class="logo">✳</span>FleetMedic</div>
     <span class="tag">BROWSER SIMULATION · EXPLAINER ONLY</span>
   </header>
+
+  <nav style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+    <a href="./" style="color:var(--dim);text-decoration:none;font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:4px 10px">Overview &amp; test steps</a>
+    <a href="./simulation.html" aria-current="page" style="color:#092318;background:var(--mint);border-color:var(--mint);font-weight:650;text-decoration:none;font-size:12.5px;border-radius:999px;padding:4px 10px">Workflow simulation</a>
+    <a href="./architecture.html" style="color:var(--dim);text-decoration:none;font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:4px 10px">AWS architecture flow</a>
+    <a href="https://github.com/RANJITHROSAN17/FleetMedic" style="color:var(--dim);text-decoration:none;font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:4px 10px">Repository</a>
+  </nav>
 
   <h1>What happens at each step</h1>
   <p class="lede">
@@ -82,6 +122,12 @@
     server produces in demo mode. To run the real thing (and to make a real Amazon
     Bedrock call) download the code from the
     <a href="./">run hub</a> or the <a href="https://github.com/RANJITHROSAN17/FleetMedic">repository</a>.
+  </p>
+
+  <p class="sub" style="color:var(--dim);margin:0 0 16px">
+    Want to see <b>where the AWS AI is actually called</b>? Open the
+    <a href="./architecture.html" style="color:var(--mint)">AWS architecture flow</a> —
+    it animates one request from the browser to Amazon Bedrock and back.
   </p>
 
   <div class="layout">
@@ -410,7 +456,7 @@ function receipt(incidentId) {
 const STAGES = [
   { t: "Seed tenants", d: "tenant-a and tenant-b checkout on stable/1; fresh synthetic fleet." },
   { t: "Create incident", d: "Faulty release deployed, 20 alerts seeded, state INVESTIGATING." },
-  { t: "Diagnose (advisory)", d: "Rules cite the deployment and health signal. Cannot approve or execute." },
+  { t: "Diagnose (advisory)", d: "In the real app this step calls Amazon Bedrock. Here it shows the same labelled advisory text. Cannot approve or execute.", aws: true },
   { t: "Create proposal", d: "Exact action + target hashed with SHA-256; WAITING_APPROVAL." },
   { t: "Approve (separate persona)", d: "Requester cannot approve. Approval bound to the digest, expires in 300s." },
   { t: "Execute simulation", d: "Digest recomputed, expiry + preconditions checked, approval marked used." },
@@ -423,8 +469,13 @@ function render() {
   const pipe = document.getElementById("pipe");
   pipe.innerHTML = STAGES.map(function (s, i) {
     const cls = i < S.step ? "stage done" : (i === S.step ? "stage active" : "stage");
+    const awsPill = s.aws
+      ? '<span style="font-size:10px;font-weight:750;letter-spacing:.05em;color:var(--mint);' +
+        'border:1px solid #2f6b57;background:#0f1c19;border-radius:999px;padding:2px 7px;' +
+        'margin-left:7px;white-space:nowrap">AMAZON BEDROCK IN THE REAL APP</span>'
+      : '';
     return '<div class="' + cls + '"><div class="n">' + (i < S.step ? "✓" : (i + 1)) +
-      '</div><div><div class="t">' + s.t + '</div><div class="d">' + s.d + '</div></div></div>';
+      '</div><div><div class="t">' + s.t + awsPill + '</div><div class="d">' + s.d + '</div></div></div>';
   }).join("");
 
   const inc = incidentId ? S.incidents[incidentId] : null;

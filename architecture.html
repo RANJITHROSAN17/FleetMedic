@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FleetMedic — where Amazon Bedrock is used, step by step</title>
+<style>
+  :root{
+    color-scheme:dark;
+    --bg:#0b1018; --panel:#121a25; --line:#263547; --text:#ecf3fa; --dim:#90a2b5;
+    --mint:#7be1b9; --amber:#f2b36a; --blue:#87b7ff; --red:#ff9b9b;
+    --real:#7be1b9; --sim:#f2b36a; --det:#87b7ff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font:14px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}
+  .shell{max-width:1240px;margin:0 auto;padding:26px 20px 70px}
+
+  header{display:flex;align-items:center;justify-content:space-between;gap:14px;
+         padding-bottom:16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:9px;font-size:19px;font-weight:800;letter-spacing:-.03em}
+  .logo{display:grid;place-items:center;width:30px;height:30px;background:var(--mint);
+        color:#071915;border-radius:8px}
+  .tag{border:1px solid #385b52;border-radius:999px;color:var(--mint);font-size:11px;
+       font-weight:700;letter-spacing:.06em;padding:5px 10px}
+  nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  nav a{color:var(--dim);text-decoration:none;font-size:12.5px;border:1px solid var(--line);
+        border-radius:999px;padding:4px 10px}
+  nav a:hover{color:var(--text);border-color:var(--mint)}
+  nav a[aria-current]{color:#092318;background:var(--mint);border-color:var(--mint);font-weight:650}
+
+  h1{font-size:clamp(23px,4vw,32px);letter-spacing:-.03em;margin:24px 0 8px}
+  .lede{color:var(--dim);max-width:78ch;margin:0 0 20px}
+
+  .controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+  button{border:1px solid #42556a;background:#1b2939;color:var(--text);padding:9px 13px;
+         border-radius:8px;cursor:pointer;font-weight:650;font-size:13px;
+         transition:border-color .18s, transform .18s, background .18s}
+  button:hover:not(:disabled){border-color:var(--mint);transform:translateY(-1px)}
+  button.primary{background:var(--mint);border-color:var(--mint);color:#092318}
+  button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+  .modes{display:flex;gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .modes button{border:0;border-radius:0;background:transparent;font-size:12.5px;padding:8px 12px}
+  .modes button[aria-pressed="true"]{background:#1f3a30;color:var(--mint)}
+
+  .mode-note{font-size:12.5px;color:var(--dim);flex-basis:100%;min-height:18px;transition:opacity .2s}
+  .mode-note b{color:var(--mint)}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 16px;font-size:12.5px;color:var(--dim)}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .dot{width:9px;height:9px;border-radius:50%}
+  .dot.real{background:var(--real)} .dot.sim{background:var(--sim)} .dot.det{background:var(--det)}
+
+  .layout{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:start}
+  @media(max-width:980px){.layout{grid-template-columns:1fr}}
+
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .progress{height:4px;background:#0b131e;border-radius:999px;overflow:hidden;margin-bottom:14px}
+  .progress i{display:block;height:100%;width:0;background:var(--mint);
+              transition:width .45s cubic-bezier(.4,0,.2,1)}
+
+  .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .step{position:relative;display:grid;grid-template-columns:30px 1fr auto;gap:11px;
+        align-items:start;border:1px solid var(--line);border-radius:10px;padding:11px 13px;
+        background:#0e1621;cursor:pointer;
+        transition:border-color .3s, background .3s, transform .3s, box-shadow .3s}
+  .step:hover{border-color:#3a5570;transform:translateX(2px)}
+  .step .n{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;
+           border:1px solid #40556c;font-size:11.5px;color:#b8cbe0;font-weight:650;
+           transition:background .3s, color .3s, border-color .3s}
+  .step .t{font-weight:650;font-size:13.5px}
+  .step .d{color:var(--dim);font-size:12px;margin-top:2px}
+  .step .code{color:#9fb3c6;font:11.5px ui-monospace,SFMono-Regular,Menlo,monospace}
+  .chip{font-size:10.5px;font-weight:750;letter-spacing:.05em;border-radius:999px;
+        padding:3px 8px;white-space:nowrap;border:1px solid}
+  .chip.real{color:var(--real);border-color:#2f6b57;background:#0f1c19}
+  .chip.sim{color:var(--sim);border-color:#665335;background:#221b12}
+  .chip.det{color:var(--det);border-color:#3d5a7d;background:#0f1722}
+
+  /* Lit = the request has reached this step */
+  .step.lit{border-color:#2f6b57;background:#0f1c19}
+  .step.lit .n{background:var(--mint);color:#071915;border-color:var(--mint)}
+  .step.lit.det-step{border-color:#3d5a7d;background:#0f1722}
+  .step.lit.det-step .n{background:var(--det);color:#06121f;border-color:var(--det)}
+  .step.lit.sim-step{border-color:#665335;background:#221b12}
+  .step.lit.sim-step .n{background:var(--sim);color:#211505;border-color:var(--sim)}
+
+  /* The AWS node pulses: this is the paid, real AI call */
+  .step.aws.lit{box-shadow:0 0 0 1px #7be1b9, 0 0 22px -4px rgba(123,225,185,.55);
+                animation:pulse 1.4s ease-in-out infinite}
+  @keyframes pulse{
+    0%,100%{box-shadow:0 0 0 1px #7be1b9, 0 0 18px -6px rgba(123,225,185,.45)}
+    50%{box-shadow:0 0 0 1px #a9f0d6, 0 0 30px -2px rgba(123,225,185,.85)}
+  }
+  @media(prefers-reduced-motion: reduce){
+    .step.aws.lit{animation:none}
+    .step,.progress i,button{transition:none}
+  }
+
+  .detail h2{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--dim);margin:0 0 10px}
+  .detail .stitle{font-size:16px;font-weight:700;letter-spacing:-.01em;margin:0 0 4px}
+  .detail .sfile{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:#9fb3c6;
+                 word-break:break-all;margin-bottom:12px}
+  .detail p{color:var(--dim);font-size:13px;margin:0 0 12px}
+  .detail .helps{border-left:2px solid var(--mint);padding-left:11px;margin:0 0 12px}
+  .detail .helps b{color:var(--text)}
+  .detail pre{background:#0b131e;border:1px solid var(--line);border-radius:8px;
+              padding:11px 13px;overflow:auto;margin:0 0 10px;
+              font:11.5px/1.65 ui-monospace,SFMono-Regular,Menlo,monospace;color:#bdd1e0}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:12px;color:var(--dim)}
+  .kv b{color:var(--text);font-weight:600}
+  .empty{color:var(--dim);font-size:13px}
+
+  .summary{margin-top:18px}
+  .summary table{width:100%;border-collapse:collapse;font-size:13px}
+  .summary th,.summary td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  .summary th{color:var(--dim);font-size:11px;letter-spacing:.05em;text-transform:uppercase}
+  .foot{margin-top:26px;color:var(--dim);font-size:12.5px;border-top:1px solid var(--line);padding-top:16px}
+  .foot a{color:var(--mint)}
+</style>
+</head>
+<body>
+<main class="shell">
+
+  <header>
+    <div class="brand"><span class="logo">✳</span>FleetMedic</div>
+    <span class="tag">WHERE THE AWS AI IS USED</span>
+  </header>
+
+  <nav>
+    <a href="./">Overview &amp; test steps</a>
+    <a href="./simulation.html">Workflow simulation</a>
+    <a href="./architecture.html" aria-current="page">AWS architecture flow</a>
+    <a href="https://github.com/RANJITHROSAN17/FleetMedic">Repository</a>
+  </nav>
+
+  <h1>Follow one request through the system</h1>
+  <p class="lede">
+    Press <b>Play</b> and watch a diagnosis request travel from the console to
+    <b>Amazon Bedrock</b> and back. Each step is labelled <b>REAL AWS</b>,
+    <b>SIMULATED</b> or <b>DETERMINISTIC</b>, so you can see exactly which part is
+    the AI, which part is the safety machinery, and what each contributes.
+  </p>
+
+  <div class="controls">
+    <button class="primary" id="play">▶ Play the request</button>
+    <button id="reset">Reset</button>
+    <div class="modes" role="group" aria-label="Diagnosis path">
+      <button data-mode="bedrock" aria-pressed="true">Direct Bedrock</button>
+      <button data-mode="agentcore" aria-pressed="false">AgentCore Runtime</button>
+      <button data-mode="demo" aria-pressed="false">Demo rules</button>
+    </div>
+    <span id="mode-note" class="mode-note" aria-live="polite"></span>
+  </div>
+
+  <div class="legend">
+    <span><i class="dot real"></i> Real AWS call (paid, needs permission)</span>
+    <span><i class="dot det"></i> Deterministic code (cannot be talked out of it)</span>
+    <span><i class="dot sim"></i> Simulated data or state</span>
+  </div>
+
+  <div class="layout">
+    <section class="panel">
+      <div class="progress"><i id="bar"></i></div>
+      <ol class="steps" id="steps"></ol>
+    </section>
+
+    <aside class="panel detail" id="detail" aria-live="polite">
+      <h2>Selected step</h2>
+      <p class="empty">Press <b>Play</b>, or click any step, to see what it does,
+        which file implements it, and how it helps an MSP.</p>
+    </aside>
+  </div>
+
+  <section class="panel summary">
+    <h2 style="font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--dim);margin:0 0 10px">
+      How each part helps — in one line
+    </h2>
+    <table>
+      <thead><tr><th>Part</th><th>Type</th><th>What it contributes</th></tr></thead>
+      <tbody>
+        <tr><td>Amazon Bedrock diagnosis</td><td><span class="chip real">REAL AWS</span></td>
+            <td>Turns 22 raw evidence items into a cited, uncertainty-aware explanation. This is the genuinely hard reasoning step — and it stays advisory.</td></tr>
+        <tr><td>Digest + approval</td><td><span class="chip det">DETERMINISTIC</span></td>
+            <td>Binds approval to one exact action, and refuses self-approval. A confident wrong diagnosis still cannot execute anything.</td></tr>
+        <tr><td>Expiry / replay / preconditions</td><td><span class="chip det">DETERMINISTIC</span></td>
+            <td>Closes the windows attackers and accidents use: stale approvals, reused approvals, changed targets.</td></tr>
+        <tr><td>Independent verification</td><td><span class="chip det">DETERMINISTIC</span></td>
+            <td>The model never grades its own work. Outcome is proven against simulator state.</td></tr>
+        <tr><td>Receipt</td><td><span class="chip det">DETERMINISTIC</span></td>
+            <td>A customer-facing audit trail. Checksum detects divergence; it is <b>not</b> a signature.</td></tr>
+        <tr><td>Tenant data &amp; telemetry</td><td><span class="chip sim">SIMULATED</span></td>
+            <td>No customer AWS account is read or changed. Safe to show judges.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <p class="foot">
+    Source: <a href="https://github.com/RANJITHROSAN17/FleetMedic/blob/main/ARCHITECTURE_AS_BUILT.md">ARCHITECTURE_AS_BUILT.md</a>
+    · real-vs-simulated detail:
+    <a href="https://github.com/RANJITHROSAN17/FleetMedic/blob/main/AWS_VERIFICATION.md">AWS_VERIFICATION.md</a><br>
+    This page is an explainer: it runs no server and makes no AWS call.
+    The paid call happens only when the server is configured with a model or Runtime ARN.
+  </p>
+
+</main>
+<script>
+"use strict";
+
+/* The steps, in request order. `kind` drives the label and colour:
+   real = paid AWS inference · det = deterministic code · sim = simulated state */
+const STEPS = [
+  {
+    id: "console", title: "Operator console", kind: "sim",
+    file: "web/index.html",
+    desc: "A single page. The operator sees the incident evidence and clicks Run diagnosis.",
+    helps: "One place to see the <b>evidence</b> before any action is proposed — so the human is reasoning about signals, not a chat summary.",
+    kv: { "Sends": "POST /incidents/{id}/diagnose", "Header": "X-Demo-Actor: a-operator", "Auth": "none — demo persona header, synthetic data only" }
+  },
+  {
+    id: "api", title: "FastAPI route + cost guard", kind: "det",
+    file: "engine/api.py · engine/guard.py",
+    desc: "Validates the persona, resolves which diagnosis path is configured, and rate-limits paid calls.",
+    helps: "A public demo cannot be allowed to run up a bill: <b>5 calls/hour per client and 300/day</b>, returning 429 with a readable message.",
+    kv: { "Route": "POST /incidents/{id}/diagnose", "Guard": "engine/guard.py ModelCallGuard", "On exhaustion": "HTTP 429, quota not consumed" }
+  },
+  {
+    id: "resolve", title: "Diagnosis resolution", kind: "det",
+    file: "engine/api.py · diagnosis_mode()",
+    desc: "Picks the path by precedence. A configured real path always wins over demo rules.",
+    helps: "The same build runs with or without AWS, and <b>never pretends</b>: /health and the UI badge report the active path.",
+    kv: { "1st": "FLEETMEDIC_RUNTIME_ARN → AgentCore", "2nd": "FLEETMEDIC_BEDROCK_MODEL → Bedrock Converse", "3rd": "FLEETMEDIC_DEMO_MODE=1 → labelled rules" }
+  },
+  {
+    id: "bedrock", title: "Amazon Bedrock inference", kind: "real", aws: true,
+    file: "engine/bedrock_direct.py",
+    desc: "Calls the real model through the Converse API with the incident evidence as untrusted data.",
+    helps: "This is the AI value: 22 raw evidence items become a <b>cited diagnosis that states its uncertainty</b>. Bounded tokens, bounded input, advisory only.",
+    kv: { "API": "bedrock-runtime · Converse", "Model": "amazon.nova-lite-v1:0 (configurable)", "Output": "advisory text + token usage", "Cannot": "approve or execute anything" },
+    code: 'client = boto3.client("bedrock-runtime", region_name=region)\nresp = client.converse(\n    modelId=model_id,\n    system=[{"text": SYSTEM_PROMPT}],\n    messages=[{"role": "user", "content": [{"text": evidence_json}]}],\n    inferenceConfig={"maxTokens": 400},\n)'
+  },
+  {
+    id: "agentcore", title: "AgentCore Runtime (alternative)", kind: "real", aws: true,
+    file: "engine/runtime_client.py · engine/runtime.py · engine/agents.py",
+    desc: "Used instead of step 4 when a Runtime ARN is set. The runtime runs a Strands agent on Bedrock.",
+    helps: "Same advisory contract, deployed as a managed agent: <b>Strands Agent + BedrockModel</b> inside <b>BedrockAgentCoreApp</b>.",
+    kv: { "API": "bedrock-agentcore · InvokeAgentRuntime", "Runtime": "BedrockAgentCoreApp entrypoint", "Agent": "strands.Agent + BedrockModel", "Output": "diagnosis + advisory_only=true" },
+    code: 'result = client.invoke_agent_runtime(\n    agentRuntimeArn=runtime_arn,\n    runtimeSessionId=str(uuid.uuid4()),\n    payload=payload,\n)'
+  },
+  {
+    id: "demo", title: "Demo rule engine (fallback)", kind: "sim",
+    file: "engine/demo_diagnosis.py",
+    desc: "Only when no AWS is configured. Deterministic rules over the same evidence.",
+    helps: "Lets a judge run the entire workflow with no AWS account — while every response says <b>“not a language model”</b>, so it can never be mistaken for the AI.",
+    kv: { "Runs when": "no ARN and no model configured", "Flags": "model_called: false, simulated: true", "Disclosure": "carried in every response" }
+  },
+  {
+    id: "control", title: "Control plane: digest + approval", kind: "det",
+    file: "engine/core.py",
+    desc: "Builds the exact action, hashes it, requires a different persona to approve, then executes with checks.",
+    helps: "The model is <b>advisory by construction</b>: a confident wrong answer cannot execute. Approval is bound to a SHA-256 digest of that exact action.",
+    kv: { "Digest": "SHA-256 over canonical JSON", "Separation of duties": "requester ≠ approver (403)", "Approval window": "300 seconds", "Also enforced": "preconditions, replay guard, exact action/target" },
+    code: 'digest = hashlib.sha256(\n    json.dumps(payload, sort_keys=True,\n               separators=(",", ":")).encode()\n).hexdigest()'
+  },
+  {
+    id: "verify", title: "Independent verification", kind: "det",
+    file: "engine/core.py · execute()",
+    desc: "A separate deterministic check reads simulator state after the action.",
+    helps: "<b>The model never grades its own work.</b> Recovery is proven against state, not asserted by the AI.",
+    kv: { "Checks": "revision == stable and healthy == 1", "Result": "RESOLVED or ESCALATED", "Scope": "simulator state, not real telemetry" }
+  },
+  {
+    id: "receipt", title: "Evidence receipt", kind: "det",
+    file: "engine/receipt.py",
+    desc: "Exports evidence, proposal, approval, events and a checksum.",
+    helps: "Something an MSP can hand a customer after an incident. The checksum detects divergence — it is <b>not a signature</b>.",
+    kv: { "Format": "fleetmedic-simulation-receipt-v1", "Integrity": "SHA-256 checksum", "Limitation": "no authorship proof" }
+  }
+];
+
+/* Which steps belong to which diagnosis mode: `real` is the live model path,
+   `sim` the labelled fallback. Every other path is dimmed, never hidden, so the
+   reader sees the whole system instead of one branch of it. */
+const MODES = {
+  bedrock:   { label: "Amazon Bedrock (Converse)", real: ["bedrock"],  sim: [] },
+  agentcore: { label: "AgentCore Runtime + Strands", real: ["agentcore"], sim: [] },
+  demo:      { label: "No AWS configured — labelled rules", real: [], sim: ["demo"] }
+};
+
+let mode = "bedrock";
+let playing = false;
+let activeIndex = -1;
+
+const $ = (id) => document.getElementById(id);
+const stepsEl = $("steps");
+const detailEl = $("detail");
+const barEl = $("bar");
+
+function chipFor(step) {
+  if (step.kind === "real") return '<span class="chip real">REAL AWS</span>';
+  if (step.kind === "det") return '<span class="chip det">DETERMINISTIC</span>';
+  return '<span class="chip sim">SIMULATED</span>';
+}
+
+function visibleSteps() {
+  /* In a given mode, the alternative real path and the demo fallback are dimmed
+     but still listed, so the reader sees the whole system rather than a branch. */
+  return STEPS;
+}
+
+/* The three mutually-exclusive diagnosis paths. */
+const PATH_STEP_IDS = ["bedrock", "agentcore", "demo"];
+
+function isInactive(step) {
+  /* Derived from MODES so the table is the single source of truth: a step is
+     dimmed only when it is one of the alternative diagnosis paths. */
+  if (!PATH_STEP_IDS.includes(step.id)) return false;
+  const m = MODES[mode] || MODES.bedrock;
+  return !m.real.includes(step.id) && !m.sim.includes(step.id);
+}
+
+function renderModeNote() {
+  const m = MODES[mode] || MODES.bedrock;
+  const el = $("mode-note");
+  if (!el) return;
+  const dimmed = STEPS.filter(isInactive).map(function (s) { return s.title; });
+  el.innerHTML = "Playing the <b>" + m.label + "</b> path" +
+    (dimmed.length ? ". Greyed out, not taken: " + dimmed.join(", ") + "." : ".");
+}
+
+function render() {
+  stepsEl.innerHTML = visibleSteps().map((s, i) => {
+    const inactive = isInactive(s);
+    const cls = ["step", s.kind + "-step", s.aws ? "aws" : "",
+                 i === activeIndex ? "lit" : ""].filter(Boolean).join(" ");
+    const style = inactive ? ' style="opacity:.38"' : "";
+    return '<li class="' + cls + '" data-i="' + i + '"' + style + ' tabindex="0" role="button">' +
+      '<div class="n">' + (i < activeIndex ? "✓" : (i + 1)) + '</div>' +
+      '<div><div class="t">' + s.title + '</div>' +
+      '<div class="d">' + s.desc + '</div>' +
+      '<div class="code">' + s.file + '</div></div>' +
+      '<div>' + chipFor(s) + '</div></li>';
+  }).join("");
+
+  Array.prototype.forEach.call(stepsEl.children, function (el) {
+    const i = Number(el.getAttribute("data-i"));
+    el.addEventListener("click", function () { select(i); });
+    el.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(i); }
+    });
+  });
+
+  const pct = activeIndex < 0 ? 0 : ((activeIndex + 1) / STEPS.length) * 100;
+  barEl.style.width = pct + "%";
+}
+
+function select(i) {
+  activeIndex = i;
+  const s = STEPS[i];
+  const inactive = isInactive(s);
+  detailEl.innerHTML =
+    '<h2>Step ' + (i + 1) + ' of ' + STEPS.length + '</h2>' +
+    '<div class="stitle">' + s.title + '</div>' +
+    '<div class="sfile">' + s.file + '</div>' +
+    (inactive ? '<p style="color:var(--amber)">Inactive in the selected mode — shown for completeness.</p>' : '') +
+    '<p>' + s.desc + '</p>' +
+    '<div class="helps"><b>Why it helps:</b> ' + s.helps + '</div>' +
+    (s.code ? '<pre>' + escapeHtml(s.code) + '</pre>' : '') +
+    '<div class="kv">' + Object.keys(s.kv).map(function (k) {
+      return '<b>' + k + '</b><span>' + s.kv[k] + '</span>';
+    }).join("") + '</div>';
+  render();
+}
+
+function escapeHtml(t) {
+  return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+const sleep = (ms) => new Promise(function (r) { setTimeout(r, ms); });
+
+async function play() {
+  if (playing) return;
+  playing = true;
+  $("play").disabled = true;
+  const order = STEPS.map(function (s, i) { return i; })
+    .filter(function (i) { return !isInactive(STEPS[i]); });
+
+  for (const i of order) {
+    select(i);
+    await sleep(STEPS[i].aws ? 1100 : 620);   /* linger on the AWS call */
+  }
+  playing = false;
+  $("play").disabled = false;
+}
+
+$("play").addEventListener("click", play);
+$("reset").addEventListener("click", function () {
+  playing = false;
+  $("play").disabled = false;
+  activeIndex = -1;
+  detailEl.innerHTML = '<h2>Selected step</h2><p class="empty">Press <b>Play</b>, ' +
+    'or click any step, to see what it does, which file implements it, and how it helps an MSP.</p>';
+  render();
+});
+
+Array.prototype.forEach.call(document.querySelectorAll(".modes button"), function (btn) {
+  btn.addEventListener("click", function () {
+    mode = btn.getAttribute("data-mode");
+    Array.prototype.forEach.call(document.querySelectorAll(".modes button"), function (b) {
+      b.setAttribute("aria-pressed", String(b === btn));
+    });
+    activeIndex = -1;
+    render();
+    renderModeNote();
+  });
+});
+
+renderModeNote();
+
+render();
+</script>
+</body>
+</html>

@@ -155,6 +155,37 @@ jobs:
             echo "simulation.html must be self-contained (no fetch)"; exit 1
           fi
 
+      - name: Architecture page flow is complete and correctly labelled
+        run: |
+          python - <<'PY'
+          import re, pathlib
+          s = pathlib.Path("architecture.html").read_text()
+          m = re.search(r"<script>(.*?)</script>", s, re.S)
+          assert m, "no inline script in architecture.html"
+          pathlib.Path("/tmp/arch.js").write_text(m.group(1))
+          PY
+          node --check /tmp/arch.js
+          node tests/web/architecture-flow.mjs
+
+      - name: Every hosted page links to the others
+        run: |
+          python - <<'PY'
+          import pathlib, sys
+          pages = ["index.html", "simulation.html", "architecture.html"]
+          missing = []
+          for p in pages:
+              text = pathlib.Path(p).read_text()
+              for other in pages:
+                  target = "./" if other == "index.html" else "./" + other
+                  if target not in text:
+                      missing.append(f"{p} does not link to {target}")
+              if "github.com/RANJITHROSAN17/FleetMedic" not in text:
+                  missing.append(f"{p} has no repository link")
+          if missing:
+              print("\n".join(missing)); sys.exit(1)
+          print("all hosted pages cross-link correctly")
+          PY
+
   docker:
     name: Docker image builds
     runs-on: ubuntu-latest
