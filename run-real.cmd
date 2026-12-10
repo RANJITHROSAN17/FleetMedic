@@ -40,6 +40,10 @@ if not exist "serve.py" (
     exit /b 1
 )
 
+REM --- silence pip upgrade notices, which are noise mid-setup ------------
+set "PIP_DISABLE_PIP_VERSION_CHECK=1"
+set "PIP_NO_INPUT=1"
+
 REM --- 1. Python + deps -------------------------------------------------------
 set "PY="
 for %%C in (py python python3) do (
@@ -70,8 +74,8 @@ if not exist "%VENV_PY%" (
     exit /b 1
 )
 echo [1/4] Installing dependencies ...
-"%VENV_PY%" -m pip install --quiet --upgrade pip
-"%VENV_PY%" -m pip install --quiet -r requirements.txt
+"%VENV_PY%" -m pip install --quiet --disable-pip-version-check --upgrade pip >nul 2>&1
+"%VENV_PY%" -m pip install --quiet --disable-pip-version-check -r requirements.txt >nul 2>&1
 if errorlevel 1 (
     echo [ERROR] Dependency install failed.
     pause
@@ -154,7 +158,7 @@ if not exist ".venv\Scripts\python.exe" (
     %PY% -m venv .venv
 )
 set "VENV_PY=%CD%\.venv\Scripts\python.exe"
-"%VENV_PY%" -m pip install --quiet -r requirements.txt
+"%VENV_PY%" -m pip install --quiet --disable-pip-version-check -r requirements.txt >nul 2>&1
 set "PYTHONPATH=%CD%"
 "%VENV_PY%" scripts\check_aws_setup.py --probe %2 %3
 goto :eof

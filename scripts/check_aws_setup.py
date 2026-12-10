@@ -25,6 +25,9 @@ import sys
 
 OK, BAD, WARN = "PASS", "FAIL", "WARN"
 
+# Must match the default in serve.py / run-real.sh / run-real.cmd.
+DEFAULT_REGION = "ap-southeast-2"
+
 # Model IDs that work with the Converse API, with the regions AWS documents
 # them for. Cross-region prefixes route to the nearest region in the geography.
 KNOWN_MODELS = [
@@ -104,14 +107,16 @@ def check_region(rep, region, source):
     if env_region:
         rep.ok("Region", f"{env_region}  (from {'AWS_REGION' if os.getenv('AWS_REGION') else 'AWS_DEFAULT_REGION'})")
         return True
-    rep.bad(
+    # Not a blocker: every launcher and serve.py default to a region. Flagging
+    # this as FAIL sent people chasing a setting that is not required.
+    rep.warn(
         "Region",
-        "not set (would default to ap-southeast-2)",
-        "Set one explicitly so the model and the region cannot disagree:\n"
+        f"not set - will default to {DEFAULT_REGION}",
+        "Optional, but worth setting so the model and region cannot disagree:\n"
         "    Windows:       set AWS_REGION=us-east-1\n"
         "    macOS/Linux:   export AWS_REGION=us-east-1\n" + REGION_HINT,
     )
-    return False
+    return True
 
 
 def check_credentials(rep):
@@ -251,7 +256,7 @@ def main():
     args = ap.parse_args()
     region_source = "flag" if args.region else "default"
     if not args.region:
-        args.region = os.getenv("AWS_REGION") or os.getenv("AWS_DEFAULT_REGION") or "ap-southeast-2"
+        args.region = os.getenv("AWS_REGION") or os.getenv("AWS_DEFAULT_REGION") or DEFAULT_REGION
 
     print("FleetMedic - real-mode setup check")
     print("=" * 60)
