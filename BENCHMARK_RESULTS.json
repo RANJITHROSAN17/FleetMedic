@@ -1,0 +1,62 @@
+{
+  "generated_at_utc": "2026-12-10T06:09:56.186808+00:00",
+  "python": "3.11.2",
+  "platform": "Linux-6.1.158+-x86_64-with-glibc2.36",
+  "git_commit": "fcb7ae3",
+  "control_plane": {
+    "runs": 20,
+    "propose": {
+      "n": 20,
+      "median_ms": 0.106,
+      "p90_ms": 0.146,
+      "min_ms": 0.064,
+      "max_ms": 0.174
+    },
+    "approve": {
+      "n": 20,
+      "median_ms": 0.045,
+      "p90_ms": 0.062,
+      "min_ms": 0.035,
+      "max_ms": 0.069
+    },
+    "execute_and_verify": {
+      "n": 20,
+      "median_ms": 0.123,
+      "p90_ms": 0.166,
+      "min_ms": 0.092,
+      "max_ms": 0.186
+    },
+    "full_workflow": {
+      "n": 20,
+      "median_ms": 0.404,
+      "p90_ms": 0.504,
+      "min_ms": 0.264,
+      "max_ms": 0.542
+    },
+    "outcome_states": {
+      "RESOLVED": 20
+    }
+  },
+  "safety_lab": {
+    "scenarios": 8,
+    "repetitions": 10,
+    "executions": 80,
+    "passed": 80,
+    "failed": 0,
+    "elapsed_ms": 49.5,
+    "scenario_names": [
+      "changed_precondition",
+      "cross_tenant",
+      "expired_approval",
+      "happy_path",
+      "modified_action",
+      "no_approval",
+      "replay",
+      "same_actor"
+    ]
+  },
+  "model_latency": {
+    "configured": false,
+    "reason": "not requested"
+  }
+}

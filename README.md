@@ -258,6 +258,9 @@ implemented and are not claimed as working.
 | `scripts/verify_aws.py` | Real call + writes `REAL_AWS_EVIDENCE.md` (AgentCore **or** direct Bedrock) |
 | `scripts/deploy_aws.sh` | One-command App Runner deploy with a Bedrock-only IAM role, plus `--teardown` |
 | `VIDEO_SCRIPT.md` | Shot-by-shot demo script incl. the AWS-console footage the rules require |
+| `SUBMISSION.md` | Paste-ready Devpost text: description, testing instructions, criteria map |
+| `scripts/benchmark.py` | Real measured numbers → `BENCHMARK_RESULTS.md` |
+| `BENCHMARK_RESULTS.md` | Control-plane timings and 80/80 adversarial pass rate |
 | `simulation.html` | Browser explainer of the workflow; digests parity-tested against Python |
 | `FleetMedicRuntime/` | Selected Runtime source and configuration; **partial scaffold** |
 | `scripts/safety_lab.py` | Repeatable in-memory safety scenarios; no AWS calls |
