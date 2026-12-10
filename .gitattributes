@@ -1,0 +1,13 @@
+# Windows batch files must keep CRLF line endings, or cmd.exe can misparse them.
+# Marked binary-ish so Git never converts them on checkout.
+*.cmd   text eol=crlf
+*.bat   text eol=crlf
+
+# PowerShell scripts are Windows-only too.
+*.ps1   text eol=crlf
+
+# Shell scripts must stay LF or they fail to execute on Linux/macOS.
+*.sh    text eol=lf
+
+# Normalise everything else.
+*       text=auto

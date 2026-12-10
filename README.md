@@ -85,9 +85,14 @@ cd FleetMedic
 ./run-demo.sh          # macOS / Linux
 ```
 
-```powershell
-.\run-demo.ps1         # Windows PowerShell
+```bat
+run-demo.cmd           REM Windows (cmd or PowerShell)
 ```
+
+A `.cmd` launcher is provided so the default Windows execution policy cannot
+block you. `.ps1` equivalents exist too, but Windows refuses to run unsigned
+scripts until the policy is relaxed (`Set-ExecutionPolicy -Scope Process
+-ExecutionPolicy Bypass`).
 
 Or manually:
 
@@ -165,7 +170,7 @@ These must be **refused**. If any succeeds, that is a bug:
 
 ```bash
 pip install -r requirements-dev.txt          # test tooling (real httpx, not httpx2)
-python -m unittest discover -s tests -v     # 57 tests, no AWS
+python -m unittest discover -s tests -v     # 64 tests, no AWS
 python scripts/safety_lab.py --repetitions 10 --output safety-lab.json
 python scripts/benchmark.py                 # writes BENCHMARK_RESULTS.md
 python scripts/demo_vs_real.py              # demo vs real, side by side
@@ -252,12 +257,13 @@ are **not implemented** and are not claimed as working.
 | `engine/guard.py` | Per-client and daily cap on paid model calls |
 | `engine/demo_diagnosis.py` | Labelled rule engine used only in demo mode |
 | `serve.py` | Hosted entrypoint: seeds data, binds `0.0.0.0`, honours `$PORT` |
-| `run-demo.sh` / `run-demo.ps1` / `run-real.sh` | One-command launchers |
+| `run-demo.cmd` / `run-real.cmd` | One-command launchers (Windows; no policy change needed) |
+| `run-demo.sh` / `run-real.sh` / `run-demo.ps1` | One-command launchers (macOS, Linux, PowerShell) |
 | `scripts/deploy_aws.sh` | One-command App Runner deploy, plus `--teardown` |
 | `scripts/verify_aws.py` | Real call → `REAL_AWS_EVIDENCE.md` |
 | `scripts/benchmark.py`, `scripts/safety_lab.py` | Measured results, adversarial scenarios |
 | `scripts/demo_vs_real.py`, `DEMO_VS_REAL.md` | Demo mode and real AWS compared from live runs |
-| `tests/` | 57 tests, AWS-free; plus browser-JS parity harnesses |
+| `tests/` | 64 tests, AWS-free; plus browser-JS parity harnesses |
 | `Dockerfile`, `apprunner.yaml`, `render.yaml` | Hosting configurations |
 | `FleetMedicRuntime/` | Selected Runtime source; **partial scaffold** |
 | `infra/` | Limited CDK skeleton and least-privilege role policy |

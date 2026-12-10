@@ -7,8 +7,12 @@
 # Usage:  .\run-demo.ps1
 #         $env:PORT=9000; .\run-demo.ps1
 #
-# If PowerShell blocks the script, run once in the same window:
-#   Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+# If PowerShell blocks the script with "not digitally signed", you have two
+# options. Either is fine:
+#   1. Use the batch launcher instead - it is not subject to the execution
+#      policy at all:   run-demo.cmd
+#   2. Allow PowerShell scripts for this window only (no machine-wide change):
+#         Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
 $ErrorActionPreference = "Stop"
 Set-Location -Path $PSScriptRoot

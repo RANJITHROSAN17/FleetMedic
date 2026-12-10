@@ -271,9 +271,9 @@
 cd FleetMedic-main
 ./run-demo.sh</pre>
         <pre style="margin:8px 0 0"><button class="copy" data-copy="cd FleetMedic-main
-.\run-demo.ps1">Copy</button><span class="c"># Windows PowerShell</span>
+run-demo.cmd">Copy</button><span class="c"># Windows (cmd or PowerShell)</span>
 cd FleetMedic-main
-.\run-demo.ps1</pre>
+run-demo.cmd</pre>
         <span style="font-size:13px">Then open <code>http://127.0.0.1:8000</code> and click
         <b>Create incident → Run diagnosis → Create proposal → Approve as demo approver →
         Execute simulation → Check tenant B → View evidence receipt</b>.<br>
@@ -360,11 +360,17 @@ cd FleetMedic-main
 ./run-demo.sh</pre>
 
     <pre><button class="copy" data-copy="cd FleetMedic-main
-.\run-demo.ps1">Copy</button><span class="c"># Windows PowerShell</span>
+run-demo.cmd">Copy</button><span class="c"># Windows — recommended, works with the default execution policy</span>
+cd FleetMedic-main
+run-demo.cmd</pre>
+
+    <pre><button class="copy" data-copy="cd FleetMedic-main
+.\run-demo.ps1">Copy</button><span class="c"># Windows PowerShell — only if you prefer it</span>
 cd FleetMedic-main
 .\run-demo.ps1
 
-<span class="c"># If PowerShell blocks the script, allow it for this window only:</span>
+<span class="c"># Windows blocks unsigned .ps1 files by default ("not digitally signed").
+# Allow it for this window only — do not change the machine-wide policy:</span>
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass</pre>
 
     <p style="margin:14px 0 0;color:var(--dim)">
