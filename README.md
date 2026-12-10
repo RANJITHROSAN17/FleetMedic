@@ -11,6 +11,7 @@ FleetMedic explores how an MSP operator can move from a noisy incident to a revi
 >
 > **The full workflow runs with no AWS account, credentials or cost.**
 >
+> - **Overview page:** <https://ranjithrosan17.github.io/FleetMedic/> — project landing page with the real-vs-simulated table and judge links.
 > - **Hosted demo:** see the submission form for the URL. The hosted instance can call **real Amazon Bedrock** on the server's IAM role, so judges get real model output without an AWS account; a rate-limited cost guard caps spend. Setup: [DEPLOY.md](DEPLOY.md) Option D. Deploy your own in ~5 minutes with `render.yaml` / `Dockerfile` / `apprunner.yaml`.
 > - **Run locally (any OS):**
 >   ```bash

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FleetMedic — evidence-backed incident response for MSPs</title>
+<meta name="description" content="FleetMedic: AI-assisted incident diagnosis with approval-controlled recovery and a verifiable receipt. AWS MSP AI Hackathon, Track 1.">
+<style>
+  :root{color-scheme:dark;--bg:#0b1018;--panel:#121a25;--line:#263547;--text:#ecf3fa;
+        --dim:#90a2b5;--mint:#7be1b9;--amber:#f2b36a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font:15px/1.65 system-ui,-apple-system,Segoe UI,sans-serif}
+  .shell{max-width:860px;margin:0 auto;padding:40px 24px 64px}
+  header{display:flex;align-items:center;justify-content:space-between;
+         gap:16px;padding-bottom:22px;border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;letter-spacing:-.03em}
+  .logo{display:grid;place-items:center;width:32px;height:32px;background:var(--mint);
+        color:#071915;border-radius:9px;font-size:16px}
+  .tag{border:1px solid #385b52;border-radius:999px;color:var(--mint);
+       font-size:11px;font-weight:700;letter-spacing:.06em;padding:6px 11px;white-space:nowrap}
+  h1{font-size:clamp(26px,5vw,40px);line-height:1.15;letter-spacing:-.04em;margin:32px 0 12px}
+  .lede{color:var(--dim);font-size:17px;max-width:60ch;margin:0 0 28px}
+  .note{border:1px solid #665335;background:#2a2117;color:#f6d5a1;
+        border-radius:10px;padding:14px 18px;font-size:14px;margin:0 0 32px}
+  .note b{color:#ffd9a6}
+  h2{font-size:16px;letter-spacing:.02em;margin:36px 0 12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 22px}
+  ul{margin:0;padding-left:20px;color:var(--dim)}
+  li{margin:7px 0}
+  li b{color:var(--text)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:12px}
+  a.link{display:block;text-decoration:none;color:var(--text);background:var(--panel);
+         border:1px solid var(--line);border-radius:10px;padding:14px 16px;transition:border-color .15s}
+  a.link:hover{border-color:var(--mint)}
+  a.link span{display:block;color:var(--dim);font-size:13px;margin-top:3px}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--dim);font-weight:600;font-size:12px;letter-spacing:.05em;text-transform:uppercase}
+  code{background:#0b131e;border:1px solid var(--line);border-radius:5px;
+       padding:1px 5px;font:13px ui-monospace,SFMono-Regular,monospace}
+  .real{color:var(--mint);font-weight:650}
+  .sim{color:var(--amber);font-weight:650}
+  footer{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);
+         color:var(--dim);font-size:13px}
+  footer a{color:var(--mint)}
+  @media(max-width:520px){.shell{padding:28px 16px 48px}.tag{display:none}}
+</style>
+</head>
+<body>
+<main class="shell">
+
+  <header>
+    <div class="brand"><span class="logo">✳</span>FleetMedic</div>
+    <span class="tag">AWS MSP AI HACKATHON · TRACK 1</span>
+  </header>
+
+  <h1>From signal to safe recovery — with the evidence trail intact.</h1>
+  <p class="lede">
+    An MSP operator moves from a noisy incident to a reviewed recovery action while
+    preserving a verifiable decision record. AI advises; it never approves or executes.
+  </p>
+
+  <p class="note">
+    <b>This page is the project's GitHub Pages landing page, not the interactive demo.</b>
+    The runnable operator console is a separate service. Its URL is in the hackathon
+    submission form; you can also run it yourself in about a minute — see
+    <em>Run it yourself</em> below.
+  </p>
+
+  <h2>What it does</h2>
+  <div class="card">
+    <ul>
+      <li><b>Diagnose on evidence.</b> A synthetic incident (faulty release, health
+          signal, 20 alerts) is analysed by a real Amazon Bedrock model, which cites
+          evidence IDs and states its uncertainty.</li>
+      <li><b>Control the action.</b> A deterministic, hashed rollback proposal must be
+          approved by a <em>different</em> persona, with integrity, expiry and
+          precondition checks before execution.</li>
+      <li><b>Prove the outcome.</b> An independent check verifies recovery, tenant B is
+          confirmed unaffected, and an exportable receipt records the whole chain with
+          a SHA-256 checksum.</li>
+      <li><b>Test the failures.</b> An AWS-free safety lab runs 8 adversarial scenarios
+          — no approval, self-approval, cross-tenant, expired approval, tampered
+          proposal, changed preconditions, replay.</li>
+    </ul>
+  </div>
+
+  <h2>Real vs. simulated — stated plainly</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>Component</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Amazon Bedrock / AgentCore diagnosis</td><td class="real">Real model call</td></tr>
+        <tr><td>Incident evidence and alerts</td><td class="sim">Synthetic</td></tr>
+        <tr><td>Rollback and verification</td><td class="sim">Simulated — no customer resource is touched</td></tr>
+        <tr><td>Approval and tenant separation</td><td class="sim">Enforced in code on demo personas, not real auth</td></tr>
+        <tr><td>Receipt SHA-256</td><td class="sim">Integrity checksum, not a signature</td></tr>
+      </tbody>
+    </table>
+    <p class="lede" style="font-size:14px;margin:14px 0 0">
+      When no AWS is configured, the diagnosis step falls back to clearly labelled
+      deterministic rules — never presented as model output. In every mode the API and
+      the console badge state which path answered.
+    </p>
+  </div>
+
+  <h2>Run it yourself (no AWS account needed)</h2>
+  <div class="card">
+    <p style="margin:0 0 10px;color:var(--dim)">Requires Python 3.10+.</p>
+    <p style="margin:0;color:var(--dim)">
+      <code>pip install -r requirements.txt</code><br>
+      <code>FLEETMEDIC_DEMO_MODE=1 python serve.py</code><br>
+      then open <code>http://127.0.0.1:8000</code>
+    </p>
+  </div>
+
+  <h2>Judge links</h2>
+  <div class="grid">
+    <a class="link" href="https://github.com/RANJITHROSAN17/FleetMedic#readme">
+      README <span>Overview, quick start, source map</span></a>
+    <a class="link" href="https://github.com/RANJITHROSAN17/FleetMedic/blob/main/DEPLOY.md">
+      DEPLOY.md <span>Host it, incl. the real-model setup</span></a>
+    <a class="link" href="https://github.com/RANJITHROSAN17/FleetMedic/blob/main/AWS_VERIFICATION.md">
+      AWS verification <span>Real vs. simulated, and how to prove the AWS path</span></a>
+    <a class="link" href="https://github.com/RANJITHROSAN17/FleetMedic/blob/main/ARCHITECTURE_AS_BUILT.md">
+      Architecture <span>What actually runs; implemented vs. proposed</span></a>
+    <a class="link" href="https://github.com/RANJITHROSAN17/FleetMedic/blob/main/FleetMedic_Phase2_HLD.md">
+      High-level design <span>Proposed production design</span></a>
+    <a class="link" href="https://github.com/RANJITHROSAN17/FleetMedic/blob/main/SECURITY.md">
+      Security <span>Safety model and known limitations</span></a>
+  </div>
+
+  <footer>
+    MIT licensed ·
+    <a href="https://github.com/RANJITHROSAN17/FleetMedic">github.com/RANJITHROSAN17/FleetMedic</a><br>
+    Demonstration project. Synthetic data only. Not a production service: there is no
+    authenticated identity or verified tenant isolation, and no customer AWS resource
+    is read or written.
+  </footer>
+
+</main>
+</body>
+</html>
