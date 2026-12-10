@@ -15,6 +15,22 @@ REM ===========================================================================
 setlocal EnableDelayedExpansion
 cd /d "%~dp0"
 
+REM --- 0. make sure we are in the project folder ------------------------------
+if not exist "serve.py" (
+    echo [ERROR] serve.py not found here:
+    echo         %CD%
+    echo.
+    echo This does not look like the FleetMedic folder. You are probably one
+    echo level too deep - GitHub's ZIP creates FleetMedic-main\FleetMedic-main.
+    echo.
+    echo Try:
+    echo     cd ..
+    echo     python scripts\check_build.py
+    echo.
+    pause
+    exit /b 1
+)
+
 REM --- 1. find Python 3.10+ ---------------------------------------------------
 set "PY="
 for %%C in (py python python3) do (

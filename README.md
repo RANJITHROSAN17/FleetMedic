@@ -77,6 +77,20 @@ labelled as such and never presented as model output.
 
 Two modes, both in this repo. Same workflow; only the diagnosis source differs.
 
+**If a command below says "not recognized" or "No such file or directory"**, you
+are probably running an older download. Check before anything else:
+
+```
+python scripts/check_build.py
+```
+
+It reports which files are present, which are missing, and links the current
+download. A downloaded ZIP never updates itself.
+
+> Unzip to a **new** folder. GitHub's ZIP contains a folder inside a folder
+> (`FleetMedic-main\FleetMedic-main`), so `cd` twice, and confirm with
+> `dir serve.py`.
+
 ### Scenario A — Demo mode (no AWS account, ~2 minutes)
 
 ```bash
@@ -86,7 +100,7 @@ cd FleetMedic
 ```
 
 ```bat
-run-demo.cmd           REM Windows (cmd or PowerShell)
+.\run-demo.cmd           REM Windows (cmd or PowerShell)
 ```
 
 If you prefer PowerShell, relax the policy for **that window only** first — it
@@ -113,7 +127,7 @@ Seeding synthetic tenants into .demo-state.db ...
 Then open `http://127.0.0.1:8000` and check the badge reads `DEMO MODE — RULES`
 with `model_called: false` — that is the labelled rule engine, not a model call.
 If instead you see `cannot be loaded. The file ... is not digitally signed`,
-you skipped the `Set-ExecutionPolicy` line above; use `run-demo.cmd` or add it.
+you skipped the `Set-ExecutionPolicy` line above; use `.\run-demo.cmd` or add it.
 
 Or manually:
 
@@ -140,7 +154,7 @@ python scripts/check_aws_setup.py            # check only, no cost
 python scripts/check_aws_setup.py --probe    # also send one ~1 cent request
 ```
 
-Or `run-real.cmd --check` / `./run-real.sh --check`. Full walkthrough, including
+Or `.\run-real.cmd --check` / `./run-real.sh --check`. Full walkthrough, including
 how to get access keys and enable the model: **[AWS_SETUP.md](AWS_SETUP.md)**.
 
 Requires Bedrock **model access enabled** for the model in your region, and
@@ -202,7 +216,7 @@ These must be **refused**. If any succeeds, that is a bug:
 
 ```bash
 pip install -r requirements-dev.txt          # test tooling (real httpx, not httpx2)
-python -m unittest discover -s tests -v     # 80 tests, no AWS
+python -m unittest discover -s tests -v     # 89 tests, no AWS
 python scripts/safety_lab.py --repetitions 10 --output safety-lab.json
 python scripts/benchmark.py                 # writes BENCHMARK_RESULTS.md
 python scripts/demo_vs_real.py              # demo vs real, side by side
@@ -289,7 +303,7 @@ are **not implemented** and are not claimed as working.
 | `engine/guard.py` | Per-client and daily cap on paid model calls |
 | `engine/demo_diagnosis.py` | Labelled rule engine used only in demo mode |
 | `serve.py` | Hosted entrypoint: seeds data, binds `0.0.0.0`, honours `$PORT` |
-| `run-demo.cmd` / `run-real.cmd` | One-command launchers (Windows; no policy change needed) |
+| `.\run-demo.cmd` / `.\run-real.cmd` | One-command launchers (Windows; no policy change needed) |
 | `run-demo.sh` / `run-real.sh` / `run-demo.ps1` | One-command launchers (macOS, Linux, PowerShell) |
 | `scripts/deploy_aws.sh` | One-command App Runner deploy, plus `--teardown` |
 | `scripts/check_aws_setup.py` | Diagnoses missing AWS setup, with per-item guidance |
@@ -297,7 +311,7 @@ are **not implemented** and are not claimed as working.
 | `scripts/verify_aws.py` | Real call → `REAL_AWS_EVIDENCE.md` |
 | `scripts/benchmark.py`, `scripts/safety_lab.py` | Measured results, adversarial scenarios |
 | `scripts/demo_vs_real.py`, `DEMO_VS_REAL.md` | Demo mode and real AWS compared from live runs |
-| `tests/` | 80 tests, AWS-free; plus browser-JS parity harnesses |
+| `tests/` | 89 tests, AWS-free; plus browser-JS parity harnesses |
 | `Dockerfile`, `apprunner.yaml`, `render.yaml` | Hosting configurations |
 | `FleetMedicRuntime/` | Selected Runtime source; **partial scaffold** |
 | `infra/` | Limited CDK skeleton and least-privilege role policy |

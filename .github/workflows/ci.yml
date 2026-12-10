@@ -92,6 +92,11 @@ jobs:
           print("Windows launchers OK (CRLF, self-locating, run serve.py)")
           PY
 
+      - name: The checkout contains every file the docs promise
+        # Catches a file that exists locally but was never committed, which is
+        # how a documented command ends up missing from a download.
+        run: python scripts/check_build.py
+
       - name: AWS setup checker fails closed without credentials
         # No AWS credentials exist in CI, so this exercises the guidance path.
         run: |

@@ -11,7 +11,7 @@ Scenario A (demo) needs nothing. **Scenario B** needs three things:
 Run this first — it checks all three and tells you what is missing:
 
 ```bat
-run-real.cmd --check
+.\run-real.cmd --check
 ```
 
 or directly:
@@ -206,10 +206,10 @@ and needs nothing beyond the three values above.
 cd FleetMedic-main
 set FLEETMEDIC_BEDROCK_MODEL=amazon.nova-lite-v1:0
 set AWS_REGION=us-east-1
-run-real.cmd
+.\run-real.cmd
 ```
 
-`run-real.cmd` will, before starting the server:
+`.\run-real.cmd` will, before starting the server:
 
 1. find Python and install dependencies,
 2. resolve your AWS identity and print the account suffix,

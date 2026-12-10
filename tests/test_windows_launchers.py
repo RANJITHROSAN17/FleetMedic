@@ -97,6 +97,14 @@ class WindowsLauncherTests(unittest.TestCase):
         self.assertIn("FleetMedic demo running:  http://127.0.0.1:8000", readme)
         self.assertIn("verified", readme.lower())
 
+    def test_launchers_guard_against_the_wrong_folder(self):
+        """GitHub ZIPs unpack to FleetMedic-main\\FleetMedic-main; people run from one level up."""
+        for name in ("run-demo.cmd", "run-real.cmd"):
+            text = (ROOT / name).read_text(errors="replace")
+            self.assertIn('if not exist "serve.py"', text,
+                          f"{name} must detect that it is not in the project folder")
+            self.assertIn("cd ..", text, f"{name} must suggest going up a level")
+
     def test_cmd_files_use_crlf_line_endings(self):
         """Windows batch files with bare LF can misbehave in older cmd.exe."""
         for name in ("run-demo.cmd", "run-real.cmd"):
