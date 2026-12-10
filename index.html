@@ -184,6 +184,67 @@
     </div>
   </div>
 
+  <div class="card reveal d3" style="margin-top:22px">
+    <h2 style="margin-top:0">Demo mode vs. real AWS — measured, not asserted</h2>
+    <p style="color:var(--dim);margin:0 0 14px;font-size:13.5px">
+      Both columns come from running the <b style="color:var(--text)">same FastAPI app</b> twice and
+      recording what it returned. Reproduce with <code style="color:var(--mint)">python scripts/demo_vs_real.py</code>;
+      full output in <code>DEMO_VS_REAL.md</code>.
+    </p>
+
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;font-size:12.5px">
+        <thead>
+          <tr>
+            <th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.05em">Observable</th>
+            <th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.05em">Demo mode</th>
+            <th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.05em">Real path</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding:6px 8px;border-bottom:1px solid var(--line)"><code>diagnosis_mode</code></td>
+            <td style="padding:6px 8px;border-bottom:1px solid var(--line)"><code>demo-rules</code></td>
+            <td style="padding:6px 8px;border-bottom:1px solid var(--line)"><code>bedrock</code></td>
+          </tr>
+          <tr>
+            <td style="padding:6px 8px;border-bottom:1px solid var(--line)"><code>model_called</code></td>
+            <td style="padding:6px 8px;border-bottom:1px solid var(--line)"><b style="color:var(--amber)">false</b> — rules reasoned</td>
+            <td style="padding:6px 8px;border-bottom:1px solid var(--line)"><b style="color:var(--mint)">true</b> — Bedrock reasoned</td>
+          </tr>
+          <tr>
+            <td style="padding:6px 8px;border-bottom:1px solid var(--line)">Diagnosis HTTP status</td>
+            <td style="padding:6px 8px;border-bottom:1px solid var(--line)"><code>200</code></td>
+            <td style="padding:6px 8px;border-bottom:1px solid var(--line)"><code>200</code> with credentials, <code>503</code> without — never a silent fallback</td>
+          </tr>
+          <tr>
+            <td style="padding:6px 8px;border-bottom:1px solid var(--line)">AWS account / cost</td>
+            <td style="padding:6px 8px;border-bottom:1px solid var(--line)">none</td>
+            <td style="padding:6px 8px;border-bottom:1px solid var(--line)">yes — model tokens, shown as <code>usage</code></td>
+          </tr>
+          <tr>
+            <td style="padding:6px 8px;border-bottom:1px solid var(--line)">Self-approval refused</td>
+            <td style="padding:6px 8px;border-bottom:1px solid var(--line)"><code>403</code></td>
+            <td style="padding:6px 8px;border-bottom:1px solid var(--line)"><code>403</code> — same code, same result</td>
+          </tr>
+          <tr>
+            <td style="padding:6px 8px"><b>Can the AI approve or execute?</b></td>
+            <td style="padding:6px 8px"><b style="color:var(--mint)">No</b></td>
+            <td style="padding:6px 8px"><b style="color:var(--mint)">No</b> — advisory on both paths</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p style="color:var(--dim);font-size:12.5px;margin:14px 0 0">
+      <b style="color:var(--text)">Why this matters:</b> the AWS AI does the reasoning, and the
+      deterministic controls decide. Swapping the reasoning engine changes
+      <i>who explains the evidence</i> — it never changes who is allowed to act.
+      No MTTR, ROI or savings figures are claimed: no production traffic exists to support them.
+      <a href="https://github.com/RANJITHROSAN17/FleetMedic/blob/main/DEMO_VS_REAL.md" style="color:var(--mint)">Full report</a>
+    </p>
+  </div>
+
   <h2 id="how-to-test" style="margin-top:6px">How to test it — start with step 0</h2>
   <p class="sub">Three ways, in increasing effort. Each step states <b>what you should see</b>,
     so you can tell whether it worked.</p>
@@ -248,7 +309,7 @@ export FLEETMEDIC_BEDROCK_MODEL=amazon.nova-lite-v1:0
       <a class="btn ghost" href="./simulation.html">▶ Open simulation (step 0)</a>
     </div>
     <p class="sub" style="margin:10px 0 0">No git needed — the ZIP is everything.
-      Full written instructions: <a href="https://github.com/RANJITHROSAN17/FleetMedic#test-it-two-ways--both-supported-both-verified">README</a>.</p>
+      Full written instructions: <a href="https://github.com/RANJITHROSAN17/FleetMedic#readme">README</a>.</p>
   </div>
 
   <h2 id="simulation">See what happens at each step — in the browser</h2>

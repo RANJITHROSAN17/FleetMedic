@@ -134,6 +134,37 @@ class DiagnoseRouteTests(unittest.TestCase):
             r = self.client.post(f"/incidents/{self.incident}/diagnose", headers=self.h)
             self.assertEqual(r.status_code, 503)
 
+    def test_bedrock_error_does_not_silently_fall_back_to_rules(self):
+        """The central honesty claim: a broken real path must never become rules.
+
+        If a model is configured and the call fails, the caller gets an error.
+        Demo mode is only used when demo mode is explicitly the active path.
+        """
+        env = {"FLEETMEDIC_DEMO_MODE": "1",          # demo is available...
+               "FLEETMEDIC_BEDROCK_MODEL": "amazon.nova-lite-v1:0",  # ...but not selected
+               "AWS_ACCESS_KEY_ID": "AKIAINVALIDEXAMPLE",
+               "AWS_SECRET_ACCESS_KEY": "invalid"}
+        with mock.patch.dict(os.environ, env, clear=False):
+            r = self.client.post(f"/incidents/{self.incident}/diagnose", headers=self.h)
+            self.assertNotEqual(r.status_code, 200,
+                                "a failing model call must not return a 200")
+            if r.status_code == 200:                       # pragma: no cover
+                self.fail("model failure was masked")
+            body = r.json()
+            self.assertIn("detail", body)
+            # Critically: no rule-engine diagnosis may be passed off as model output.
+            self.assertNotIn("diagnosis", body)
+            self.assertNotIn("model_called", body)
+
+    def test_health_reports_the_configured_path_not_demo(self):
+        """The badge must name the real path, so demo can never be mistaken for it."""
+        env = {"FLEETMEDIC_DEMO_MODE": "1",
+               "FLEETMEDIC_BEDROCK_MODEL": "amazon.nova-lite-v1:0"}
+        with mock.patch.dict(os.environ, env, clear=False):
+            os.environ.pop("FLEETMEDIC_RUNTIME_ARN", None)
+            health = self.client.get("/health").json()
+            self.assertEqual(health["diagnosis_mode"], "bedrock")
+
     def test_cross_tenant_stays_403_not_stale_409(self):
         """Tenant B must get an authorization denial, not a staleness message.
 

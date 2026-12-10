@@ -1,3 +1,7 @@
 # Test tooling. The test suite needs an HTTP client for FastAPI's TestClient.
+#
+# It must be `httpx`: `httpx2` is a separate distribution that installs a
+# `httpx2` module, NOT `httpx`. Installing httpx2 alone makes every TestClient
+# test skip with "httpx test client unavailable", which hides real failures.
 -r requirements.txt
-httpx2
+httpx>=0.27,<1
