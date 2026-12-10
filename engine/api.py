@@ -54,9 +54,10 @@ def incident(incident:str,x_demo_actor:str=Header()):
     try:
         return invoke(lambda:store.get_incident(tenant,incident))
     except HTTPException as e:
-        # The demo database is shared. Someone else's reset can invalidate a
-        # judge's browser state, so say so plainly instead of a bare 403.
-        if e.status_code==403 and model_guard.last_reset():
+        # Distinguish a genuine authorization denial from stale demo state.
+        # A cross-tenant attempt must stay a 403 with the isolation message,
+        # because that denial is one of the behaviours judges are asked to test.
+        if e.status_code==403 and not store.incident_exists(incident):
             raise HTTPException(409,'This incident is no longer in the demo database. It was probably reset by another visitor or a redeploy. Click "Create incident" to start a fresh walkthrough.') from e
         raise
 @app.post('/incidents/{incident}/diagnose')
