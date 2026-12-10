@@ -69,13 +69,39 @@
     <span class="tag">AWS MSP AI HACKATHON · TRACK 1</span>
   </header>
 
-  <h1>Test FleetMedic — the exact steps, start here.</h1>
+  <h1>Evidence-backed incident response for MSPs</h1>
   <p class="lede">
-    Three ways to test, in increasing effort. <b>Start with step 0</b> — it needs
-    nothing at all. Each step states what you should see, so you can tell whether it
-    worked. FleetMedic turns a noisy incident into a reviewed recovery action while
-    keeping the evidence trail intact; AI advises and never approves or executes.
+    An MSP running incidents for many customers must answer three things fast:
+    <b>what happened</b>, <b>what are we about to do</b>, and <b>who approved it</b>.
+    An AI summary only answers the first. FleetMedic links the whole chain —
+    evidence → advisory AI diagnosis → one exact, hashed recovery action →
+    separate approval → verified outcome → an exportable receipt.
+    <b>AI advises; it never approves or executes.</b>
   </p>
+
+  <div class="card" style="margin-bottom:22px">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">
+      <div>
+        <div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:4px">The problem</div>
+        <div style="color:var(--text);font-size:14px">In multi-tenant operations the costly failures are an
+          <b>unreviewed action</b>, or an action taken <b>across a customer boundary</b> — not a bad summary.</div>
+      </div>
+      <div>
+        <div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:4px">What FleetMedic does</div>
+        <div style="color:var(--text);font-size:14px">Binds the approved action to a SHA-256 digest, requires a
+          <b>different persona</b> to approve, enforces expiry and replay guards, and verifies recovery independently.</div>
+      </div>
+      <div>
+        <div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:4px">Built on</div>
+        <div style="color:var(--text);font-size:14px">Amazon Bedrock (Nova, Converse API), and Amazon Bedrock
+          <b>AgentCore Runtime</b> with <b>Strands Agents</b>. Both are called at runtime.</div>
+      </div>
+    </div>
+  </div>
+
+  <h2 id="how-to-test" style="margin-top:6px">How to test it — start with step 0</h2>
+  <p class="sub">Three ways, in increasing effort. Each step states <b>what you should see</b>,
+    so you can tell whether it worked.</p>
 
   <!-- ============================ QUICK TEST PATH ============================ -->
   <div class="card" style="border-color:#2f6b57;margin-bottom:6px">

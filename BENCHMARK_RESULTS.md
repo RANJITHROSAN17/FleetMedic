@@ -1,8 +1,8 @@
 # FleetMedic — measured results
 
-Generated: **2026-12-10T06:09:56.186808+00:00**  
+Generated: **2026-12-10T06:12:57.027951+00:00**  
 Environment: Python 3.11.2, Linux-6.1.158+-x86_64-with-glibc2.36  
-Commit: `fcb7ae3`
+Commit: `cfc02ed`
 
 > **Scope.** These are *control-plane* timings from real code, and an
 > adversarial pass rate. They are **not** MTTR, operator time, savings or ROI.
@@ -15,10 +15,10 @@ Commit: `fcb7ae3`
 
 | Step | Median | p90 | min | max |
 |---|---|---|---|---|
-| Create proposal (SHA-256 over exact action) | 0.1 ms | 0.1 ms | 0.1 ms | 0.2 ms |
+| Create proposal (SHA-256 over exact action) | 0.1 ms | 0.1 ms | 0.1 ms | 0.1 ms |
 | Approve (separation-of-duties check) | 0.0 ms | 0.1 ms | 0.0 ms | 0.1 ms |
-| Execute simulation + independent verification | 0.1 ms | 0.2 ms | 0.1 ms | 0.2 ms |
-| Full workflow (incident → verified recovery) | 0.4 ms | 0.5 ms | 0.3 ms | 0.5 ms |
+| Execute simulation + independent verification | 0.1 ms | 0.1 ms | 0.1 ms | 0.2 ms |
+| Full workflow (incident → verified recovery) | 0.3 ms | 0.4 ms | 0.3 ms | 0.5 ms |
 
 Outcome states across runs: `{"RESOLVED": 20}`
 
@@ -26,7 +26,7 @@ Outcome states across runs: `{"RESOLVED": 20}`
 
 - Scenarios: **8** · repetitions per scenario: **10**
 - Executions: **80** · passed: **80** · failed: **0**
-- Total runtime: 50 ms
+- Total runtime: 47 ms
 
 Adversarial coverage: no approval, self-approval, cross-tenant attempt,
 expired approval, modified proposal, changed preconditions, replay.

@@ -1,4 +1,7 @@
-# FleetMedic local integration preview — not submission ready
+# FleetMedic — original local console notes (Windows)
+
+> Superseded by the cross-platform instructions in [README.md](README.md) and
+> [DEPLOY.md](DEPLOY.md). Kept for the original Windows setup detail.
 
 This is a local-only development snapshot, not a secure hosted application. It combines the Arena simulator and receipt enhancements with selected Runtime files downloaded from your Drive. The uploaded Runtime folder did not include the complete AgentCore CLI scaffold or the prior smoke-test script. The copied runtime configuration is not a deployable standalone stack. Preserve your existing Windows Runtime project; do not overwrite or redeploy it with this snapshot.
 
