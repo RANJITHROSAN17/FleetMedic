@@ -29,6 +29,31 @@ AWS resource is ever modified. Diagnosis is always advisory.
 Free instances sleep after inactivity, so the **first load may take ~50s**.
 Put that note in your submission form so judges don't think it is broken.
 
+## Option E — one command (fastest path to a real-model URL)
+
+If the AWS CLI is configured and Docker is running:
+
+```bash
+./scripts/deploy_aws.sh --dry-run     # prints every action, changes nothing
+./scripts/deploy_aws.sh               # creates roles, ECR, image, App Runner service
+```
+
+It creates a Bedrock-only instance role (no stored keys), builds and pushes the
+image, creates the App Runner service, waits for `RUNNING`, then prints the URL
+and verifies `/health` reports `"diagnosis_mode":"bedrock"`.
+
+If `/health` still says `demo-rules`, Bedrock is not reachable from the instance:
+almost always the model is not enabled for that region. Enable model access in
+the Bedrock console, then re-run.
+
+App Runner bills hourly while running. Stop the charges when judging ends:
+
+```bash
+./scripts/deploy_aws.sh --teardown
+```
+
+---
+
 ## Option D — REAL model, judges need no AWS account (recommended)
 
 This is the setup that lets a judge click a URL and get **real Amazon Bedrock
