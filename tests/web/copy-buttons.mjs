@@ -50,10 +50,14 @@ for (const cmd of raw) {
     check(`[${firstLine.slice(0, 40)}] ps1 path uses one backslash`, !badSlash, JSON.stringify(cmd));
   }
 
-  // Windows .cmd launchers carry no path prefix at all.
+  // A .cmd launcher MUST be prefixed with .\ to run.
+  // PowerShell resolves a bare name from PATH, not the current directory, so
+  // "run-demo.cmd" alone fails with CommandNotFoundException. This exact bug
+  // shipped once; the check stays.
   if (/run-[\w.-]+\.cmd/.test(cmd)) {
-    check(`[${firstLine.slice(0, 40)}] cmd launcher is bare`,
-      /^run-(demo|real)\.cmd( --check)?$/m.test(cmd), JSON.stringify(cmd));
+    const bare = /(?:^|\n)\s*(run-(?:demo|real)\.cmd)/.exec(cmd);
+    check(`[${firstLine.slice(0, 40)}] cmd launcher is prefixed with .\\`,
+      !bare, bare ? `bare invocation: ${bare[1]}` : '');
   }
 
   // Real-mode commands that START the server must name a target, or the
@@ -112,8 +116,8 @@ for (const b of buttons) {
 }
 
 /* --- 4. The Windows .cmd launcher must be offered ------------------------ */
-check('page offers run-demo.cmd for Windows',
-  raw.some(c => /^run-demo\.cmd$/m.test(c)), 'no .cmd launcher in any copy button');
+check('page offers the .cmd launcher for Windows',
+  raw.some(c => /^\.\\run-demo\.cmd$/m.test(c)), 'no .cmd launcher in any copy button');
 
 if (bad.length) {
   console.error(`copy-buttons: ${bad.length} FAILED\n  - ` + bad.join('\n  - '));

@@ -1,0 +1,81 @@
+name: Build stamped download
+
+# A plain GitHub "Download ZIP" has no commit marker, so a stale extract is
+# indistinguishable from a broken project. This workflow publishes a zip with
+# BUILD.json inside it, so `python scripts/check_build.py` can report exactly
+# which commit you are running.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  stamp:
+    name: Stamp and publish download
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Write BUILD.json and .build-commit
+        run: |
+          python - <<'PY'
+          import json, os, subprocess
+          commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+          short = commit[:12]
+          from datetime import datetime, timezone
+          info = {
+              "commit": commit,
+              "short": short,
+              "branch": os.getenv("GITHUB_REF_NAME", "main"),
+              "built": datetime.now(timezone.utc).isoformat(),
+              "run": f"{os.getenv('GITHUB_SERVER_URL')}/{os.getenv('GITHUB_REPOSITORY')}/actions/runs/{os.getenv('GITHUB_RUN_ID')}",
+          }
+          open("BUILD.json", "w").write(json.dumps(info, indent=2) + "\n")
+          open(".build-commit", "w").write(short + "\n")
+          print(json.dumps(info, indent=2))
+          PY
+
+      - name: Build the zip
+        run: |
+          # Include the marker files, exclude local/dev artefacts.
+          zip -r fleetmedic.zip . \
+            -x '.git/*' -x '*/.venv/*' -x '*.pyc' -x '*/__pycache__/*' \
+            -x '*/.demo-state.db' -x '*/.real-state.db' -x 'fleetmedic.zip'
+          ls -la fleetmedic.zip
+          unzip -l fleetmedic.zip | grep -E 'BUILD.json|run-real.cmd|check_aws_setup' || {
+            echo "zip is missing expected files"; exit 1; }
+
+      - name: Verify the stamped copy passes its own check
+        run: |
+          rm -rf /tmp/verify && mkdir -p /tmp/verify
+          unzip -q fleetmedic.zip -d /tmp/verify
+          cd /tmp/verify
+          python -m pip install --quiet fastapi 2>/dev/null || true
+          python scripts/check_build.py
+          python - <<'PY'
+          import json
+          info = json.load(open("BUILD.json"))
+          assert len(info["commit"]) == 40, "commit must be a full sha"
+          print("BUILD.json commit:", info["short"])
+          PY
+
+      - name: Publish as a rolling release asset
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-build
+          name: Latest build
+          body: |
+            Automatically stamped download of `main`.
+
+            Contains `BUILD.json`, so after unzipping you can confirm exactly
+            which commit you have:
+
+            ```
+            python scripts/check_build.py
+            ```
+          files: fleetmedic.zip
+          make_latest: true

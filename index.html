@@ -265,15 +265,26 @@
 
       <li style="margin-bottom:14px">
         <b style="color:var(--text)">Run the real app in demo mode (no AWS, ~2 minutes).</b><br>
-        Download the ZIP, then run one script:
+        <b style="color:var(--text)">First, confirm you have the current download.</b>
+        A ZIP downloaded before a release lacks files added since — commands then
+        fail with <i>"not recognized"</i> or <i>"No such file or directory"</i>,
+        which looks like a broken project instead of an old copy.
+        <pre style="margin:8px 0 10px"><button class="copy" data-copy="python scripts/check_build.py">Copy</button><span class="c"># run from the unzipped folder</span>
+python scripts/check_build.py</pre>
+        <span style="font-size:12.5px;color:var(--dim)">It lists what is missing and
+        links the current download. Note the ZIP contains a folder inside a folder
+        (<code>FleetMedic-main\FleetMedic-main</code>) — <code>cd</code> twice and
+        check with <code>dir serve.py</code>.</span>
+
+        <p style="margin:12px 0 0;color:var(--dim)">Then run one script:</p>
         <pre style="margin:8px 0 0"><button class="copy" data-copy="cd FleetMedic-main
 ./run-demo.sh">Copy</button><span class="c"># macOS / Linux</span>
 cd FleetMedic-main
 ./run-demo.sh</pre>
         <pre style="margin:8px 0 0"><button class="copy" data-copy="cd FleetMedic-main
-run-demo.cmd">Copy</button><span class="c"># Windows — cmd or PowerShell, no setup</span>
+.\run-demo.cmd">Copy</button><span class="c"># Windows — cmd or PowerShell, no setup</span>
 cd FleetMedic-main
-run-demo.cmd</pre>
+.\run-demo.cmd</pre>
         <pre style="margin:8px 0 0"><button class="copy" data-copy="cd FleetMedic-main
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\run-demo.ps1">Copy</button><span class="c"># Windows PowerShell — verified</span>
@@ -366,9 +377,9 @@ cd FleetMedic-main
 ./run-demo.sh</pre>
 
     <pre><button class="copy" data-copy="cd FleetMedic-main
-run-demo.cmd">Copy</button><span class="c"># Windows — recommended, works with the default execution policy</span>
+.\run-demo.cmd">Copy</button><span class="c"># Windows — recommended, works with the default execution policy</span>
 cd FleetMedic-main
-run-demo.cmd</pre>
+.\run-demo.cmd</pre>
 
     <pre><button class="copy" data-copy="cd FleetMedic-main
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
@@ -417,9 +428,9 @@ Seeding synthetic tenants into .demo-state.db ...
       <span style="color:var(--dim)">Run the check — it inspects your machine and tells you
       exactly what is missing and where to get it:</span>
       <pre style="margin:8px 0 0"><button class="copy" data-copy="cd FleetMedic-main
-run-real.cmd --check">Copy</button><span class="c"># Windows</span>
+.\run-real.cmd --check">Copy</button><span class="c"># Windows</span>
 cd FleetMedic-main
-run-real.cmd --check</pre>
+.\run-real.cmd --check</pre>
       <pre style="margin:6px 0 0"><button class="copy" data-copy="cd FleetMedic-main
 ./run-real.sh --check">Copy</button><span class="c"># macOS / Linux</span>
 cd FleetMedic-main
