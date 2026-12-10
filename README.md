@@ -139,6 +139,14 @@ The simulator steps can always be tested independently of AWS. See
 notes, and [DEPLOY.md](DEPLOY.md) before exposing anything publicly — the demo
 persona headers are not authentication.
 
+## Architecture — as built
+
+[`ARCHITECTURE_AS_BUILT.md`](ARCHITECTURE_AS_BUILT.md) shows exactly what runs
+today and separates **implemented** from **proposed**. The older
+`FleetMedic_Architecture.mmd` / `FleetMedic_Phase2_HLD.md` describe a *proposed*
+production design (Memory, Gateway, Identity, DevOps Agent); those are not
+implemented and are not claimed as working.
+
 ## Source map
 
 | Location | Purpose |
@@ -156,6 +164,8 @@ persona headers are not authentication.
 | `engine/demo_diagnosis.py` | Labelled deterministic demo diagnosis (not a model) |
 | `DEPLOY.md` | How to host and how judges run the demo |
 | `AWS_VERIFICATION.md` | Real-vs-simulated boundary, and how to prove the AWS path |
+| `ARCHITECTURE_AS_BUILT.md` | As-built diagram; implemented vs. proposed |
+| `SECURITY.md` | Security model and known limitations |
 | `scripts/verify_aws.py` | Calls the real Runtime and writes capturable evidence |
 | `engine/bedrock_direct.py` | Hosted real-model path: Amazon Bedrock Converse API |
 | `engine/guard.py` | Per-client + daily cap on paid model calls |
