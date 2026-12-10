@@ -124,6 +124,11 @@ variables are set — never their values.
 Bedrock model availability is **per region**. Picking a region that lacks your
 model is the single most common cause of `503` from real mode.
 
+> **The region is optional.** Every launcher and `serve.py` default to
+> `ap-southeast-2`. The setup check warns if it is unset rather than failing,
+> because it is not required — but setting it explicitly is worth doing so the
+> model and the region cannot disagree.
+
 | Region | Code | Notes |
 |---|---|---|
 | N. Virginia | `us-east-1` | widest model availability; safest default |

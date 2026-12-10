@@ -57,6 +57,27 @@ class SetupCheckerTests(unittest.TestCase):
         self.assertIn("IAM", out)
         self.assertIn("AWS_SETUP.md", out)
 
+    def test_region_is_advice_not_a_blocker(self):
+        """Launchers default the region, so a missing one must warn, not fail.
+
+        It was FAIL, which sent people chasing a setting that is not required.
+        """
+        env = {k: v for k, v in CLEAN_ENV.items()}
+        env.pop("AWS_REGION", None)
+        env.pop("AWS_DEFAULT_REGION", None)
+        proc = run_checker(env=env)
+        self.assertIn("[warn] Region", proc.stdout)
+        self.assertNotIn("[FAIL] Region", proc.stdout)
+        self.assertIn("will default to ap-southeast-2", proc.stdout)
+
+    def test_missing_credentials_is_still_the_blocker(self):
+        """Region being advisory must not soften the real requirement."""
+        env = {k: v for k, v in CLEAN_ENV.items()}
+        env.pop("AWS_REGION", None)
+        proc = run_checker(env=env)
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("[FAIL] AWS identity", proc.stdout)
+
     def test_it_reports_region_source(self):
         env = dict(CLEAN_ENV, AWS_REGION="us-east-1")
         proc = run_checker(env=env)
