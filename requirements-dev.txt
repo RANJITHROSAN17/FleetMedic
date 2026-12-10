@@ -1,0 +1,3 @@
+# Test tooling. The test suite needs an HTTP client for FastAPI's TestClient.
+-r requirements.txt
+httpx2

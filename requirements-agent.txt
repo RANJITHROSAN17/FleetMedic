@@ -1,0 +1,8 @@
+# Only needed to run the diagnosis agent runtime itself:
+#   python -m engine.runtime          (BedrockAgentCoreApp + Strands)
+#   FleetMedicRuntime/app/agent/      (deployed AgentCore Runtime)
+# The hosted judge demo does NOT need these.
+-r requirements.txt
+strands-agents>=1,<2
+bedrock-agentcore>=1,<2
+botocore[crt]

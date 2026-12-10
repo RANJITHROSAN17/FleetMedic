@@ -11,6 +11,7 @@ deployment. Documented as a limitation; do not present it as a spend guarantee.
 import os
 import threading
 import time
+import uuid
 from collections import defaultdict, deque
 
 
@@ -32,6 +33,7 @@ class ModelCallGuard:
         self._by_client = defaultdict(deque)
         self._day_key = None
         self._day_count = 0
+        self._resets = deque()
 
     def _today(self):
         return time.strftime("%Y-%m-%d", time.gmtime())
@@ -62,6 +64,21 @@ class ModelCallGuard:
             window.append(now)
             self._day_count += 1
             return True, ""
+
+    def note_reset(self, now=None):
+        """Record that the shared demo data was reset.
+
+        Used to warn a judge whose browser still holds a stale incident ID.
+        Bounded so it cannot grow without limit.
+        """
+        with self._lock:
+            self._resets.append(now if now is not None else time.time())
+            while len(self._resets) > 500:
+                self._resets.popleft()
+
+    def last_reset(self):
+        with self._lock:
+            return self._resets[-1] if self._resets else None
 
     def stats(self):
         with self._lock:

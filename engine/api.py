@@ -40,7 +40,9 @@ def health():
 @app.post('/local-admin/reset')
 def reset():
     if os.getenv('FLEETMEDIC_ALLOW_RESET')!='1': raise HTTPException(403,'Reset disabled')
-    return invoke(lambda:(store.seed() or {'reset':True}))
+    result=invoke(lambda:(store.seed() or {'reset':True}))
+    model_guard.note_reset()
+    return result
 @app.post('/incidents')
 def trigger(x_demo_actor:str=Header()):
     tenant,role=actor(x_demo_actor)
@@ -48,7 +50,15 @@ def trigger(x_demo_actor:str=Header()):
     return invoke(lambda:{'incident_id':store.trigger(tenant)})
 @app.get('/incidents/{incident}')
 def incident(incident:str,x_demo_actor:str=Header()):
-    tenant,_=actor(x_demo_actor); return invoke(lambda:store.get_incident(tenant,incident))
+    tenant,_=actor(x_demo_actor)
+    try:
+        return invoke(lambda:store.get_incident(tenant,incident))
+    except HTTPException as e:
+        # The demo database is shared. Someone else's reset can invalidate a
+        # judge's browser state, so say so plainly instead of a bare 403.
+        if e.status_code==403 and model_guard.last_reset():
+            raise HTTPException(409,'This incident is no longer in the demo database. It was probably reset by another visitor or a redeploy. Click "Create incident" to start a fresh walkthrough.') from e
+        raise
 @app.post('/incidents/{incident}/diagnose')
 def diagnose(incident:str,request:Request,x_demo_actor:str=Header()):
     tenant,_=actor(x_demo_actor)
