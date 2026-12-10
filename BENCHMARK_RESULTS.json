@@ -1,37 +1,37 @@
 {
-  "generated_at_utc": "2026-12-10T06:09:56.186808+00:00",
+  "generated_at_utc": "2026-12-10T06:12:57.027951+00:00",
   "python": "3.11.2",
   "platform": "Linux-6.1.158+-x86_64-with-glibc2.36",
-  "git_commit": "fcb7ae3",
+  "git_commit": "cfc02ed",
   "control_plane": {
     "runs": 20,
     "propose": {
       "n": 20,
-      "median_ms": 0.106,
-      "p90_ms": 0.146,
-      "min_ms": 0.064,
-      "max_ms": 0.174
+      "median_ms": 0.072,
+      "p90_ms": 0.109,
+      "min_ms": 0.063,
+      "max_ms": 0.13
     },
     "approve": {
       "n": 20,
-      "median_ms": 0.045,
-      "p90_ms": 0.062,
-      "min_ms": 0.035,
-      "max_ms": 0.069
+      "median_ms": 0.038,
+      "p90_ms": 0.054,
+      "min_ms": 0.033,
+      "max_ms": 0.078
     },
     "execute_and_verify": {
       "n": 20,
-      "median_ms": 0.123,
-      "p90_ms": 0.166,
-      "min_ms": 0.092,
-      "max_ms": 0.186
+      "median_ms": 0.098,
+      "p90_ms": 0.115,
+      "min_ms": 0.09,
+      "max_ms": 0.21
     },
     "full_workflow": {
       "n": 20,
-      "median_ms": 0.404,
-      "p90_ms": 0.504,
-      "min_ms": 0.264,
-      "max_ms": 0.542
+      "median_ms": 0.293,
+      "p90_ms": 0.375,
+      "min_ms": 0.255,
+      "max_ms": 0.512
     },
     "outcome_states": {
       "RESOLVED": 20
@@ -43,7 +43,7 @@
     "executions": 80,
     "passed": 80,
     "failed": 0,
-    "elapsed_ms": 49.5,
+    "elapsed_ms": 46.6,
     "scenario_names": [
       "changed_precondition",
       "cross_tenant",

@@ -38,4 +38,4 @@ The user demonstrated an end-to-end local console flow using their deployed Agen
 
 ## Delivery gates
 
-The official rules require a publicly hosted working project, private repository shared with judges, a public YouTube demo, HLD, diagram and judge access throughout judging: https://aws-agentic-msp.devpost.com/rules. Each project can win only one prize. Do not expose the current local API publicly. No AWS resource changes are authorized by this document.
+The official rules require a publicly hosted working project, private repository shared with judges, a public YouTube demo, HLD, diagram and judge access throughout judging: https://aws-agentic-msp.devpost.com/rules. Each project can win only one prize. The local API uses unverified persona headers; the public demo must run with synthetic data only (see SECURITY.md). No AWS resource changes are authorized by this document.
